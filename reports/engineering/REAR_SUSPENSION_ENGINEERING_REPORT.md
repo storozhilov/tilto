@@ -1,7 +1,7 @@
 # TILTO Rear Suspension — Corrected Architecture Report
 
-Model file: `TILTO_Rear_Suspension.FCStd`  
-Original model backup: `TILTO_Rear_Suspension_ORIGINAL_BACKUP.FCStd`
+Model file: `src/suspension/rear/TILTO_Rear_Suspension.FCStd`  
+Original model backup: `backups/TILTO_Rear_Suspension_ORIGINAL_BACKUP.FCStd`
 
 ## 1. What was wrong with the previous model
 
@@ -166,7 +166,7 @@ The corrected CAD model implements the correct load topology and independent DOF
 
 ## 9. Screenshots
 
-Updated screenshots are in `screenshots/`:
+Updated screenshots are in `screenshots/001-rear-suspension/`:
 
 - `01_neutral.png` — neutral configuration
 - `02_positive_lean_control_15.png` — positive lean-control angle +15°
