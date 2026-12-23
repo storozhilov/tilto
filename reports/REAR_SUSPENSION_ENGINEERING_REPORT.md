@@ -180,3 +180,29 @@ Updated screenshots are in `screenshots/`:
 - `10_differential_closeup.png` — isolated differential mechanism
 
 Color key: frame grey; suspension arms red (left) / blue (right); lean-control arms magenta (left) / teal (right); bearing supports steel grey; shock absorbers orange; tires charcoal; rims light alloy; differential housing dark blue-grey; side gears gold; pinions copper.
+
+## 10. Review clarifications: conventions and shock absorber baseline
+
+### Coordinate frame and angle conventions
+
+- Right-handed frame: origin on nominal ground under differential centre; `+X` lateral right, `+Y` longitudinal forward, `+Z` vertical up.
+- Pivot axis parallel to `+X` at `y = 0`, `z = AxleHeight = 225 mm`; left/right pivot centres at `x = −450 / +450 mm`.
+- Positive rotations follow the right-hand rule about `+X`. Because arms extend rearward (`−Y`) at neutral, a positive arm angle moves the wheel/distal end downward. Positive `LeanAngle` is a left-lean configuration (`LeftLeanControlAngle = +LeanAngle`, `RightLeanControlAngle = −LeanAngle`).
+- Suspension arm positive angle lowers the wheel centre (droop/rebound); negative raises it (bump/compression): `z_wheel = AxleHeight − SuspensionArmLength·sin(phi)`.
+- Relative angle `delta = phi_suspension − theta_lean_control`. Validated operating envelope: `|LeanAngle| <= 30°`, `|SuspensionArmAngle| <= 30°` (bump limit −30°, droop limit +30°), `|relative arm angle| <= 30°`, shock length 250–350 mm. Presets use up to ±24° suspension angle at ±30° lean and ±12° for road irregularities.
+
+### Shock absorber baseline (model `Parameters` group)
+
+| Parameter | Baseline | Units |
+|---|---:|---|
+| `ShockSpringStiffness` | 80 | N/mm (80,000 N/m) |
+| `ShockDampingCoefficient` | 6 | N·s/mm (6,000 N·s/m), symmetric compression/rebound |
+| `ShockAbsorberFreeLength` | 350 | mm (zero-force spring length) |
+| `ShockSpringPreload` | 0 | N at free length |
+| `ShockAbsorberExtendedLength` | 350 | mm (rebound hard stop) |
+| `ShockAbsorberMinimumLength` | 250 | mm (compression hard stop) |
+| `ShockMaxCompression` | 100 | mm (derived: extended − minimum) |
+| `ShockBumpStopStartLength` | 260 | mm (bump stop engages 10 mm before hard stop) |
+| `ShockBumpStopStiffness` | 500 | N/mm additional linear bump-stop rate |
+
+Static force law implemented in `Kinematic_Constraints`: `F_spring = preload + k·(free_length − L) + k_bump·max(0, bump_start − L)`; `Left/RightShockBumpStopEngaged` flags engagement (`L <= 260 mm`); `Left/RightShockWithinLimits` enforces 250–350 mm. Damper force `F_d = c·v_rel` is defined by the baseline but not computed without relative velocity in this kinematic CAD model.

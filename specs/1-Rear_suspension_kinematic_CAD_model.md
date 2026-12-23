@@ -111,11 +111,51 @@ Do not lock the suspension arm rotation to the differential output.
 
 The actual relative angular position of the two arms is determined by the mechanical forces, spring characteristics, damping, external wheel loads, and geometry.
 
+### 4.1 Coordinate frame, rotation signs, and operating envelope
+
+Use the following conventions consistently in the model and documentation:
+
+- **Frame:** right-handed Cartesian coordinates. Origin is on the nominal ground datum under the differential centre; `+X` is lateral to the vehicle right, `+Y` is longitudinal forward, and `+Z` is vertical up. Dimensions are in millimetres and angles in degrees unless stated otherwise.
+- **Common pivot axis:** the rear arm pivot axis is parallel to `+X` at `y = 0`, `z = AxleHeight = 225 mm` (neutral wheel-centre height). Left pivot centre is at `x = −450 mm`; right pivot centre is at `x = +450 mm`.
+- **Positive rotation:** right-hand rule about the local `+X` axis. Because the arms extend rearward in the neutral position (`−Y`), a positive rotation moves the wheel/distal end downward (`−Z`).
+- **Lean-control arms:** `LeftLeanControlAngle = +LeanAngle`, `RightLeanControlAngle = −LeanAngle`, with the differential constraint `theta_lean_left + theta_lean_right = 0`. Positive `LeanAngle` is a left-lean configuration (left side/wheel end down, right side/wheel end up).
+- **Suspension arms:** independent angles `LeftSuspensionArmAngle` and `RightSuspensionArmAngle`. Positive suspension-arm angle moves the wheel centre downward relative to the frame (droop/rebound); negative moves it upward (bump/compression). Wheel-centre height is `z = AxleHeight − SuspensionArmLength·sin(phi)`.
+- **Relative arm angle:** `delta = phi_suspension − theta_lean_control`, positive in the same right-hand sense about `+X`. Shock length is a function of this relative angle and the fixed mount geometry.
+- **Lean limit:** baseline `MaxLeanAngle = ±30°` (`|LeanAngle| ≤ 30°`), with configurations at 0°, ±15°, and ±30°.
+- **Suspension-arm limits:** baseline bump limit `−30°` (wheel up) and droop limit `+30°` (wheel down) relative to neutral. The validated operating envelope is `|LeanAngle| ≤ 30°`, `|SuspensionArmAngle| ≤ 30°`, and `|relative arm angle| ≤ 30°`, with shock length remaining within 250–350 mm. Existing presets use up to ±24° suspension-arm angle at ±30° lean and ±12° in road-irregularity cases. Operation outside this envelope requires rechecking geometric clearance, shock travel, and bump-stop engagement.
+- **Differential vs suspension:** the differential constraint applies only to the lean-control arms. The two suspension arms retain independent bump/droop freedom and are not locked to the lean-control angles.
+
+### 4.2 Shock absorber baseline parameters and force law
+
+For reproducibility, use the following baseline telescopic spring-damper specification (all values editable in the `Parameters` group):
+
+| Parameter | Baseline | Units | Meaning |
+|---|---:|---|---|
+| `ShockSpringStiffness` | 80 | N/mm (80,000 N/m) | Linear spring rate in compression/extension |
+| `ShockDampingCoefficient` | 6 | N·s/mm (6,000 N·s/m) | Symmetric linear damping coefficient (compression and rebound) |
+| `ShockAbsorberFreeLength` | 350 | mm | Zero-force spring free length; baseline equals extended length |
+| `ShockSpringPreload` | 0 | N | Spring preload force at free length |
+| `ShockAbsorberExtendedLength` | 350 | mm | Maximum allowed extended length / rebound hard stop |
+| `ShockAbsorberMinimumLength` | 250 | mm | Minimum allowed compressed length / compression hard stop |
+| `ShockMaxCompression` | 100 | mm | Derived maximum compressive stroke (`extended − minimum`) |
+| `ShockBumpStopStartLength` | 260 | mm | Shock length at which auxiliary bump stop engages (10 mm before hard stop) |
+| `ShockBumpStopStiffness` | 500 | N/mm (500,000 N/m) | Additional linear bump-stop rate after engagement |
+
+Baseline force law for shock length `L` (within the hard limits `250 mm ≤ L ≤ 350 mm`):
+
+```text
+Spring force:       F_s = k_spring·(L_free − L) + F_preload
+Bump-stop force:    F_b = k_bump·max(0, L_bump_start − L)   (active when L < 260 mm)
+Damper force:       F_d = c·v_rel                          (opposes relative axial velocity; symmetric)
+Total axial force:  F_shock = F_s + F_b + F_d
+```
+
+Hard stop behaviour: a compression hard stop prevents `L < 250 mm`; an extension/rebound hard stop prevents `L > 350 mm`. The bump stop engages progressively at `L ≤ 260 mm`; beyond the validated envelope or outside 250–350 mm the model should flag a limit violation. In the CAD model, spring and bump-stop static forces are computed from geometry; damper force requires relative velocity and is not simulated without a dynamic model.
+
 For the CAD model, represent the shock absorbers as telescopic assemblies with:
 - Two articulated mounting points.
 - Variable length.
-- Configurable spring stiffness.
-- Configurable damping coefficient.
+- Configurable spring stiffness, damping coefficient, preload/free length, compression/extension limits, and bump-stop parameters as specified above.
 
 If FreeCAD's available assembly tools cannot simulate compliant mechanical behavior, implement the correct mechanical topology and document the limitation.
 
