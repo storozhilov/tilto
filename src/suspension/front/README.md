@@ -1,0 +1,120 @@
+# Front Suspension Subsystem
+
+## Purpose
+
+This subsystem contains the front-suspension derivative of the TILTO rear suspension kinematic model. It preserves the rear suspension architecture and adds:
+
+- A nested inner steering bevel differential inside the main tilt-control differential.
+- Hollow main differential side gears, hollow main pivot shafts and bored lean-control arm hubs so that coaxial steering output shafts can pass through them.
+- Coaxial steering output shafts ending in downward steering levers ("steering shaft knuckles").
+- Steering rods connecting the steering-shaft levers to the wheel steering knuckles.
+- Front wheel steering knuckles replacing the fixed rear wheel carriers, with wheels following both suspension arm travel and knuckle steering angle.
+
+The existing rear components are retained: frame, main differential housing/carrier/side gears/pinions, left/right lean-control arms, left/right suspension arms, bearing supports, shock absorbers, springs/damper parameters, rim/wheel geometry and parametric motorcycle-profile tires.
+
+## Files
+
+- `FrontSuspension.FCStd` — native editable FreeCAD document derived from `src/suspension/rear/TILTO_Rear_Suspension.FCStd`.
+
+## Base architecture inherited from the rear model
+
+Local CAD frame (same mapping as the rear model):
+
+- `+X_CAD`: lateral right; vehicle `Y_V = -X_CAD`.
+- `+Y_CAD`: forward; vehicle `X_V = +Y_CAD`.
+- `+Z_CAD`: vertical up.
+
+Main geometry preserved from the rear model:
+
+- Frame at the rear-model datum; differential centre at `(0, 0, 225) mm`.
+- Main tilt-control differential: fixed housing and carrier; side-gear outputs on lateral `X_CAD`; carrier cross-pin along `Z_CAD`; top/bottom pinions.
+- Left/right pivot shafts and lean-control arms at `x_CAD = ±450 mm`, driven by main side gears with `theta_left + theta_right = 0`.
+- Independent left/right suspension arms at `x_CAD = ±450 mm`, extending to wheel end at `y_CAD = -350 mm`.
+- Shock absorbers between suspension arms and lean-control-arm distal clevises.
+- Rear derived parameters: `LeanAngle`, `LeftSuspensionArmAngle`, `RightSuspensionArmAngle`, `Shock*`, tire profile, etc.
+- `Configurations` presets still drive lean and suspension-arm angles through `Parameters` (`UsePreset`, `SelectedConfig`, or manual mode).
+
+## Front-specific additions
+
+### Nested inner steering inverter
+
+- Scaled bevel gears located in the free central cavity inside the main differential cavity (main gear inner clearance starts at 27 mm).
+- Inner side gears: `x_CAD = ±9..±15 mm`, pitch radii `InnerGearInnerRadius = 9 mm` to `InnerGearOuterRadius = 15 mm`, with hubs to `±19 mm`.
+- Driven inner pinion: at `y_CAD = -9..-19 mm`, axis `Y_CAD`, connected to the steering input shaft/wheel extending toward `-Y_CAD`.
+- Idler inner pinion: at `y_CAD = +9..+19 mm`, rotating on a fixed carrier stub added to `Differential_Carrier`. A bore in the idler clears the fixed stub.
+- Inner sun hubs are attached to coaxial steering output shafts of radius `SteeringShaftRadius = 4 mm`.
+
+### Nested shafts
+
+- Bores of radius `SteeringBoreRadius = 5 mm` were added along the lateral axis through:
+  - `Diff_SideGear_Left` / `Diff_SideGear_Right`,
+  - `Left_Pivot_Shaft` / `Right_Pivot_Shaft`,
+  - `Left_Lean_Control_Arm` / `Right_Lean_Control_Arm` hubs.
+- Steering output shafts run inside those bores from the inner sun gears `x_CAD = ±19 mm` to outboard ends `x_CAD = ±SteeringShaftOutboardOffset = ±505 mm`.
+- The main differential housing received a clearance hole for the steering input shaft along `-Y_CAD`.
+- The steering input shaft is independent of the main differential output/tilt path.
+
+### Steering shaft knuckles and steering rods
+
+- Each steering output shaft has an end lever (`Left_SteeringShaftKnuckle` / `Right_SteeringShaftKnuckle`) extending downward `-Z_CAD` by `SteeringLeverRadius = 60 mm`, with an eye at its tip.
+- Each wheel steering knuckle (`Left_Steering_Knuckle` / `Right_Steering_Knuckle`) replaces the rear wheel carrier.
+- The knuckle pivots about a vertical steering axis at the arm wheel-end point `(x_CAD = ±450 mm, y_CAD = -350 mm cos(α), z_CAD = 225 mm - 350 mm sin(α))`, where `α` is the respective suspension-arm angle.
+- The knuckle has an explicit vertical kingpin (`LeftKnuckleVerticalKingpin` / `RightKnuckleVerticalKingpin`, radius 10 mm, length 44 mm, along `Z_CAD`) that sits inside the 25 mm radius arm-boss bore and defines the vertical steering pivot; the knuckle and wheel rotate about this vertical axis.
+- Inboard steering arm length `SteeringKnuckleArmLength = 60 mm` with vertical drop `SteeringKnuckleArmDrop = 50 mm` (to keep the steering rod below the suspension arm and shock absorber).
+- `Left_Steering_Rod` / `Right_Steering_Rod` connect the shaft-end lever eyes to the knuckle arm eyes.
+- The suspension arm wheel-end boss received a lateral bore radius 25 mm (`Left/RightArmSteeringBossBore`) that accepts the knuckle central spindle through the full steering range and keeps the arm–knuckle interface clear.
+
+### Wheel placement and provisional front geometry
+
+- Wheels are driven by the same suspension arm angle and additionally steer with their knuckle angle about `+Z_CAD`.
+- Because the rear-model shock absorbers sit close to the wheel inner envelope, front track/outboard offset were increased provisionally:
+  - `WheelCarrierLateralOffset = 255 mm` (rear was 150 mm).
+  - `WheelXOffset = 705 mm`, `TrackWidth = 1410 mm` (rear 600/1200 mm).
+  - This keeps the steered tire envelope clear of the shocks through ±25° steering.
+- Knuckle axle stub extended to reach the outboard wheel hub bore.
+
+## Interfaces
+
+- **Main differential/tilt output:** `Left/RightSideGearAngle = ±LeanAngle`, `LeftArmAngle = +LeanAngle`, `RightArmAngle = -LeanAngle`; `theta_left + theta_right = 0`.
+- **Steering input:** `Parameters.SteeringAngle` drives `Steering_Input_Shaft`; positive = steer left.
+- **Inner inverter:** `SteeringPlanetAngle = -SteeringAngle`; `SteeringIdlerAngle = -SteeringPlanetAngle` about `+Y_CAD`; inner sun/steering output shafts: `LeftSteeringShaftAngle = +SteeringAngle / InnerDifferentialRatio`, `RightSteeringShaftAngle = -SteeringAngle / InnerDifferentialRatio` about `+X_CAD`; `SteeringThetaSum = 0`.
+- **Knuckles:** `LeftKnuckleSteerAngle = +LeftSteeringShaftAngle * LeftSteeringGain`; `RightKnuckleSteerAngle = -RightSteeringShaftAngle * RightSteeringGain`; both same sign about `+Z_CAD` (parallel steering provision; gains are separate for future Ackermann work).
+- **Suspension:** independent `Left/RightSuspensionArmAngle` through `Parameters`/`Configurations`; shock lengths and angles recomputed by expressions from mounts.
+- **Steering rods:** endpoint expressions in `Kinematic_Constraints` (`*SteeringRodStart*`, `*SteeringRodEnd*`, `*SteeringRodLength`).
+
+## Parameters (front-specific)
+
+| Parameter | Provisional default |
+|---|---:|
+| `SteeringAngle` | 0° |
+| `MaxSteeringAngle` | 25° |
+| `InnerDifferentialRatio` | 1.0 |
+| `LeftSteeringGain` / `RightSteeringGain` | 1.0 / 1.0 |
+| `SteeringBoreRadius` | 5 mm |
+| `SteeringShaftRadius` | 4 mm |
+| `SteeringShaftOutboardOffset` | 505 mm |
+| `SteeringInputShaftRearEndY` | -155 mm |
+| `SteeringLeverRadius` | 60 mm |
+| `SteeringKnuckleArmLength` | 60 mm |
+| `SteeringKnuckleArmDrop` | 50 mm |
+| `InnerGearConeHeight/InnerRadius/OuterRadius/Hub*` | 6 / 9 / 15 / 8 mm, hubs 4 mm |
+
+## Dependencies
+
+- FreeCAD `Part`, `PartDesign`, `App::VarSet`/`App::DocumentObjectGroup`.
+- No external Python modules required to open or recompute.
+
+## Known limitations
+
+- Gear teeth are not modeled; simplified cones/hubs are used as in the rear model.
+- Steering rod closure is approximate: rod length is expression-driven between actual endpoints; it changes slightly with steering/lean/suspension (about 1.7–2.2 mm over tested ±20° steering and ±15° lean).
+- The wheel-end steering pivot is a simplified vertical kingpin/spindle arrangement; detailed bearing/ball-joint geometry and bump-steer optimization are deferred.
+- The front track and wheel outboard offset were increased relative to the rear model for steered-wheel clearance; these are provisional packaging values.
+- No dynamic simulation, strength or manufacturing validation was performed.
+
+## Related documentation
+
+- Specification: `specs/tasks/005-front_suspension_kinematic_architecture.md`.
+- Report: `reports/engineering/FRONT_SUSPENSION_ENGINEERING_REPORT.md`.
+- Screenshots: `screenshots/005-front-suspension/`.
+- Base model: `src/suspension/rear/TILTO_Rear_Suspension.FCStd`.
