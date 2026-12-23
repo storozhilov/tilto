@@ -1,282 +1,229 @@
-# Rear Suspension — Kinematic CAD Model
+# Task: Correct TILTO Rear Suspension Kinematic Architecture
 
-You are an engineering CAD agent working with FreeCAD through the configured FreeCAD MCP server.
+You are working on an existing FreeCAD document containing the TILTO rear suspension assembly.
 
-Your task is to design and build the first parametric kinematic model of the rear suspension module for the TILTO personal mobility vehicle.
+Your task is to correct the existing model according to the updated engineering description below.
 
-Do not just produce a visual illustration. Create an editable native FreeCAD document with a logically structured assembly, parametric geometry, and clearly defined kinematic relationships.
+IMPORTANT: Do not rebuild the assembly from scratch. Inspect the existing model, preserve its structure, dimensions, parameters, differential mechanism, and previously implemented kinematic relationships wherever possible.
 
-## 1. Project context
+The current model contains an incorrect shock absorber mounting architecture that must be fixed.
 
-TILTO is a compact, lightweight, enclosed, four-wheeled personal mobility vehicle.
+## 1. Fundamental architectural correction
 
-Its defining feature is a tilting cabin and chassis that lean into turns, similar to a motorcycle.
+There are TWO DIFFERENT mechanical arms on each side of the rear suspension:
 
-The vehicle has:
-- Four wheels.
-- Independent front and rear suspension modules.
-- A rigid cabin/chassis structure.
-- Active or passive mechaRear Suspension — Kinematic CAD Modelnical lean control.
-- Independent front and rear lean mechanisms, allowing the two axles to accommodate different road surface inclinations.
+A. Suspension arm (Рычаг подвески).
 
-For this task, model ONLY the rear suspension module.
+B. Lean-control arm (Рычаг управления наклоном).
 
-The rear axle does not have steering functionality.
+These are separate components with separate mechanical functions.
 
-## 2. Rear suspension architecture
+They share a common rotational axis but MUST NOT be rigidly connected to each other.
 
-The rear suspension uses a pair of articulated suspension/lean-control arms.
+### Suspension arm
 
-Each arm:
-- Is connected to the vehicle frame through a rotational pivot.
-- Has its own rotational axis.
-- Supports a wheel assembly through the suspension linkage.
-- Has an upper shock absorber mounting point.
-- Can rotate around its pivot axis.
+The suspension arm:
+- Supports the wheel assembly.
+- Rotates freely around the lean-control arm pivot shaft.
+- Is mounted concentrically around the lean-control arm pivot axis using an appropriate bearing/bushing arrangement.
+- Has its own angular degree of freedom relative to the vehicle frame.
+- Carries the lower shock absorber mounting point, located closer to the wheel.
 
-The two arm pivot axes are mechanically coupled through a special differential-based mechanism.
+### Lean-control arm
 
-### Differential-based counter-rotation mechanism
+The lean-control arm:
+- Rotates around the same geometrical pivot axis.
+- Is mechanically connected to the differential-based counter-rotation mechanism.
+- Receives its rotational input from the differential mechanism.
+- Has an extended distal end that serves as the upper shock absorber mounting point.
+- Does NOT directly carry the wheel.
 
-The mechanism is based on a modified conventional bevel differential.
+The lean-control arm and suspension arm must be represented as separate solids and separate assembly components.
 
-Its architecture:
+Their only common mechanical connection is the coaxial rotational support arrangement.
 
-- The differential housing is rigidly attached to the vehicle frame.
-- The differential carrier is fixed relative to the frame.
-- The carrier has no functional driven output.
-- The two side gears are connected to the left and right suspension arm pivot shafts.
-- The side gears are mechanically coupled through differential pinions.
-- The differential provides equal and opposite angular displacement of the two output shafts.
+## 2. Correct shock absorber arrangement
 
-The required kinematic relationship is:
+This is the most important correction.
 
-    theta_left + theta_right = 0
+The shock absorber is mounted BETWEEN the two arms.
 
-Or:
+Its mounting points are:
 
-    theta_right = -theta_left
+LOWER MOUNT:
+- Connected to the suspension arm.
+- Located closer to the wheel.
+- Moves together with the suspension arm.
 
-This is a kinematic inversion mechanism, not a conventional automotive differential transmitting power to wheels.
+UPPER MOUNT:
+- Connected to the distal end of the lean-control arm.
+- Moves together with the lean-control arm.
 
-A control actuator may apply torque to one of the side gears. External forces can also move the mechanism passively.
+The shock absorber must NOT be attached to the vehicle frame.
 
-For the initial model, represent the differential as a simplified mechanical assembly or an equivalent kinematic constraint. Actual gear teeth are not required.
+The shock absorber must NOT be attached to an artificial protrusion on the suspension arm.
 
-IMPORTANT: Do not confuse the differential side gears with differential pinions (satellites). The side gears are the output elements connected to the suspension arm shafts.
+The shock absorber must NOT be a rigid structural connection between the suspension arm and frame.
 
-## 3. Suspension geometry
+It is a telescopic spring-damper assembly connecting the suspension arm to the lean-control arm.
 
-Create the following components:
+## 3. Mechanical operating principle
 
-1. Main frame reference structure.
-2. Left suspension/lean-control arm.
-3. Right suspension/lean-control arm.
-4. Left wheel carrier.
-5. Right wheel carrier.
-6. Left wheel.
-7. Right wheel.
-8. Left shock absorber.
-9. Right shock absorber.
-10. Left and right arm pivot shafts.
-11. Simplified differential assembly.
-12. Shock absorber mounting brackets.
+The mechanism operates as follows:
 
-The shock absorbers have:
-- Lower mounting points connected to the frame.
-- Upper mounting points connected to the corresponding suspension/lean-control arms.
+1. The differential mechanism rotates the lean-control arms in opposite directions.
+2. The distal ends of the lean-control arms move accordingly.
+3. The upper shock absorber mounting points move together with the lean-control arms.
+4. The shock absorbers transmit forces to the suspension arms through their lower mounting points.
+5. The suspension arms consequently rotate around their common pivot axes.
+6. The wheel assemblies follow the resulting suspension movement.
 
-The upper shock mounting points move together with the respective arms.
+The shock absorbers perform TWO functions:
 
-Shock absorbers must be represented as telescopic elements with adjustable length.
+- Transmit mechanical force from the lean-control arms to the suspension arms.
+- Isolate and damp external shocks caused by road irregularities, preventing excessive impact loads from propagating into the differential-based lean-control mechanism.
 
-Their geometry should be driven by the positions of their mounting points.
+This force transmission and damping arrangement is a fundamental feature of the TILTO suspension concept.
 
-Do not assume that the shock absorbers are rigid links.
+## 4. Kinematic constraints
 
-## 4. Parametric geometry
+Preserve the existing differential-based counter-rotation mechanism.
 
-Create a dedicated parameter group in the FreeCAD document.
+Its relationship remains:
 
-Use named parameters rather than hardcoded dimensions.
+    theta_lean_left + theta_lean_right = 0
 
-Initial approximate parameters:
+The differential controls ONLY the lean-control arms.
 
-- Track width: 1200 mm.
-- Rear wheel diameter: 450 mm.
-- Wheel width: 120 mm.
-- Suspension arm length: 350 mm.
-- Suspension arm pivot spacing: 900 mm.
-- Maximum lean angle: +/- 30 degrees.
-- Shock absorber extended length: 350 mm.
-- Shock absorber minimum length: 250 mm.
+It must NOT directly constrain the suspension arms to the same angular positions.
 
-These values are provisional placeholders, not design requirements.
+The suspension arms must retain independent rotational freedom around their respective pivot axes.
 
-Make all important dimensions editable.
+The shock absorbers connect the two mechanical systems through variable-length spring-damper elements.
 
-Where the actual geometry is ambiguous, make reasonable provisional assumptions and explicitly document them.
+IMPORTANT:
 
-Do not silently introduce complex mechanisms that are not supported by the project description.
+Do not introduce a rigid kinematic constraint between the suspension arm and lean-control arm.
 
-## 5. Kinematic structure
+Do not force their angular positions to be identical.
 
-The most important part of this task is the correct kinematic definition.
+Do not lock the suspension arm rotation to the differential output.
 
-Implement the following relationships:
+The actual relative angular position of the two arms is determined by the mechanical forces, spring characteristics, damping, external wheel loads, and geometry.
 
-1. Both suspension arms rotate around their respective pivot axes.
-2. The differential mechanism enforces equal and opposite rotation.
-3. The frame remains fixed as the assembly reference.
-4. Wheel carriers remain attached to their corresponding suspension assemblies.
-5. Shock absorber endpoints follow their mounting points.
-6. Shock absorber lengths change according to suspension movement.
+For the CAD model, represent the shock absorbers as telescopic assemblies with:
+- Two articulated mounting points.
+- Variable length.
+- Configurable spring stiffness.
+- Configurable damping coefficient.
 
-The mechanism should have one independent lean-control degree of freedom.
+If FreeCAD's available assembly tools cannot simulate compliant mechanical behavior, implement the correct mechanical topology and document the limitation.
 
-The left and right arm rotations must not be independently adjustable.
+## 5. Required component structure
 
-If the available FreeCAD assembly/kinematic tools do not support the required relationship directly, implement an equivalent parametric constraint or controlled placement mechanism.
+Update the existing document tree to reflect the corrected architecture.
 
-Document the implementation approach.
-
-## 6. Required configurations
-
-The model must support at least these configurations:
-
-A. Neutral position:
-- Left arm angle = 0 degrees.
-- Right arm angle = 0 degrees.
-
-B. Left lean:
-- Left arm angle = +15 degrees.
-- Right arm angle = -15 degrees.
-
-C. Maximum left lean:
-- Left arm angle = +30 degrees.
-- Right arm angle = -30 degrees.
-
-D. Right lean:
-- Left arm angle = -15 degrees.
-- Right arm angle = +15 degrees.
-
-E. Maximum right lean:
-- Left arm angle = -30 degrees.
-- Right arm angle = +30 degrees.
-
-Create a way to switch between these configurations.
-
-If possible, provide an adjustable lean-angle parameter that drives the entire assembly.
-
-## 7. Engineering validation
-
-After building the assembly, verify:
-
-- Both pivot axes are correctly defined.
-- The differential constraint is satisfied.
-- The two arms rotate in opposite directions.
-- No unexpected degrees of freedom exist.
-- No obvious geometric interference occurs throughout the +/-30 degree range.
-- Shock absorber lengths remain within their allowed range.
-- Wheel carriers remain correctly connected to their respective suspension assemblies.
-
-If a geometric or kinematic inconsistency is discovered, do not hide it. Report it and explain its cause.
-
-## 8. FreeCAD document organization
-
-Create a clean document tree with logical groups:
+Expected structure:
 
 TILTO_Rear_Suspension
     Parameters
     Frame
     Differential
     Left_Assembly
-        Lean_Arm
+        Lean_Control_Arm
+        Suspension_Arm
         Pivot_Shaft
+        Bearing_Support
         Wheel_Carrier
         Wheel
         Shock_Absorber
+            Upper_Mount
+            Lower_Mount
+            Cylinder
+            Piston_Rod
     Right_Assembly
-        Lean_Arm
+        Lean_Control_Arm
+        Suspension_Arm
         Pivot_Shaft
+        Bearing_Support
         Wheel_Carrier
         Wheel
         Shock_Absorber
+            Upper_Mount
+            Lower_Mount
+            Cylinder
+            Piston_Rod
     Kinematic_Constraints
     Configurations
     Reference_Geometry
 
-Use meaningful object names.
+Adapt the actual structure to the existing document rather than duplicating objects unnecessarily.
 
-Use colors to distinguish:
-- Frame.
-- Left and right suspension arms.
-- Differential.
-- Shock absorbers.
-- Wheels.
+## 6. Geometrical requirements
 
-Set a useful default isometric view.
+Preserve the existing overall suspension dimensions where possible.
 
-Save the document as:
+Make sure:
 
-TILTO_Rear_Suspension.FCStd
+- Both arms have a common geometrical pivot axis.
+- Both arms can rotate independently around that axis.
+- The suspension arm extends toward the wheel.
+- The lean-control arm has a distal extension for the upper shock absorber mount.
+- The lower shock absorber mount is located on the suspension arm, closer to the wheel.
+- The shock absorber is positioned between the two arms.
+- There is sufficient clearance throughout the operating range.
 
-## 9. Working with FreeCAD MCP
+Use appropriate coaxial bearing/bushing geometry to represent the independent rotational connection.
 
-Before creating geometry:
+Do not create a rigid connection between the two arms just because they share an axis.
 
-1. Inspect the available FreeCAD MCP tools and their capabilities.
-2. Determine how to create documents, objects, assemblies, constraints, and save files.
-3. Use the actual available MCP functionality.
-4. Do not invent MCP tool names or API methods.
-5. Prefer native FreeCAD parametric objects.
-6. If scripting is necessary, use the supported FreeCAD Python execution mechanism.
+## 7. Validation
 
-Work incrementally.
+After modifying the model, verify:
 
-After creating each major assembly component:
-- Recompute the document.
-- Check for errors.
-- Verify its placement.
-- Continue only after the previous stage is valid.
+1. Differential outputs still rotate in opposite directions.
+2. Differential outputs drive the lean-control arms.
+3. Suspension arms remain independent rotational components.
+4. Shock absorbers connect the correct two components.
+5. No shock absorber is attached to the vehicle frame.
+6. Shock absorber length changes when the relative angular position of the two arms changes.
+7. No obvious interference occurs throughout the operating range.
+8. The wheel assemblies remain connected to their suspension arms.
 
-Do not generate a disconnected collection of decorative solids.
+Demonstrate the mechanism in several configurations.
 
-## 10. Deliverables
+At minimum:
+- Neutral position.
+- Positive lean-control angle.
+- Negative lean-control angle.
+- A configuration where the suspension arm is displaced relative to the lean-control arm, simulating a road irregularity.
 
-The final result must include:
+## 8. Engineering report
 
-1. Native editable FreeCAD document (.FCStd).
-2. A complete parametric assembly structure.
-3. A working one-degree-of-freedom lean mechanism.
-4. Five predefined kinematic configurations.
-5. A short engineering report describing:
-   - Implemented architecture.
-   - Kinematic relationships.
-   - Assumptions.
-   - Detected limitations.
-   - Unresolved engineering questions.
+After completing the modifications, provide a concise report describing:
 
-6. Screenshots of:
-   - Neutral position.
-   - +/-15 degree configurations.
-   - Maximum lean configuration.
-   - Differential mechanism.
-   - Overall rear suspension assembly.
+- What was wrong with the previous model.
+- What components were modified.
+- How the suspension arm and lean-control arm are mechanically connected.
+- How the shock absorber transmits force between them.
+- How road irregularities are isolated from the differential mechanism.
+- Which degrees of freedom are implemented.
+- Which aspects still require dynamic simulation.
 
-## 11. Engineering discipline
+## 9. Execution requirements
 
-This is an engineering prototype, not a product visualization exercise.
+Use the existing FreeCAD MCP connection.
 
-Prioritize:
-1. Correct kinematics.
-2. Parametric editability.
-3. Mechanical consistency.
-4. Clear assembly structure.
-5. Visual appearance.
+First inspect the currently open document and identify the existing components and constraints.
 
-Do not claim that a mechanism is mechanically validated merely because its CAD geometry looks plausible.
+Modify the existing document incrementally.
 
-If some aspects of the architecture are ambiguous, document the ambiguity and proceed with the simplest reasonable interpretation.
+Recompute and validate after each major modification.
 
-Do not stop after describing the proposed solution. Actually create the FreeCAD model using the available MCP tools.
+Save the corrected model, preserving the original file as a backup.
+
+Do not stop after describing the changes.
+
+Actually modify the FreeCAD model and provide the resulting native FCStd file and screenshots.
+
+Engineering correctness takes priority over visual appearance.
