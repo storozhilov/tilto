@@ -185,9 +185,10 @@ Color key: frame grey; suspension arms red (left) / blue (right); lean-control a
 
 ### Coordinate frame and angle conventions
 
-- Right-handed frame: origin on nominal ground under differential centre; `+X` lateral right, `+Y` longitudinal forward, `+Z` vertical up.
-- Pivot axis parallel to `+X` at `y = 0`, `z = AxleHeight = 225 mm`; left/right pivot centres at `x = −450 / +450 mm`.
-- Positive rotations follow the right-hand rule about `+X`. Because arms extend rearward (`−Y`) at neutral, a positive arm angle moves the wheel/distal end downward. Positive `LeanAngle` is a left-lean configuration (`LeftLeanControlAngle = +LeanAngle`, `RightLeanControlAngle = −LeanAngle`).
+- Vehicle frame (`AGENTS.md`): right-handed; `X_V` longitudinal positive forward, `Y_V` transverse positive left, `Z_V` vertical up.
+- Rear-suspension CAD local model frame: origin on nominal ground under differential centre; `+X_CAD` lateral right, `+Y_CAD` longitudinal forward, `+Z_CAD` vertical up. Mapping: `X_V = +Y_CAD`, `Y_V = −X_CAD`, `Z_V = +Z_CAD` (inverse: `X_CAD = −Y_V`, `Y_CAD = +X_V`, `Z_CAD = +Z_V`).
+- Pivot axis is one common lateral axis parallel to local `+X_CAD` at `y_CAD = 0`, `z_CAD = AxleHeight = 225 mm`; left/right arm pivot centres at `x_CAD = −450 / +450 mm`. Frame shaft support bearings at `x_CAD = ±300 mm` support the same pivot shaft inboard of the arm hubs and do not define additional pivots.
+- Positive rotations follow the right-hand rule about local `+X_CAD` (vehicle right, `−Y_V`). Because arms extend rearward (`−Y_CAD`) at neutral, a positive arm angle moves the wheel/distal end downward. Positive `LeanAngle` is a left-lean configuration (`LeftLeanControlAngle = +LeanAngle`, `RightLeanControlAngle = −LeanAngle`).
 - Suspension arm positive angle lowers the wheel centre (droop/rebound); negative raises it (bump/compression): `z_wheel = AxleHeight − SuspensionArmLength·sin(phi)`.
 - Relative angle `delta = phi_suspension − theta_lean_control`. Validated operating envelope: `|LeanAngle| <= 30°`, `|SuspensionArmAngle| <= 30°` (bump limit −30°, droop limit +30°), `|relative arm angle| <= 30°`, shock length 250–350 mm. Presets use up to ±24° suspension angle at ±30° lean and ±12° for road irregularities.
 
