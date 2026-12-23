@@ -1,8 +1,8 @@
 # TILTO Rear Suspension — Motorcycle-Profile Tire Update
 
-Updated model: `TILTO_Rear_Suspension.FCStd`  
-Previous model backup: `TILTO_Rear_Suspension_BEFORE_MOTO_TIRES.FCStd`  
-Earlier architecture backup retained: `TILTO_Rear_Suspension_ORIGINAL_BACKUP.FCStd`
+Updated model: `src/suspension/rear/TILTO_Rear_Suspension.FCStd`  
+Previous model backup: `backups/TILTO_Rear_Suspension_BEFORE_MOTO_TIRES.FCStd`  
+Earlier architecture backup retained: `backups/TILTO_Rear_Suspension_ORIGINAL_BACKUP.FCStd`
 
 ## 1. Change summary
 
@@ -106,20 +106,7 @@ No physical tire contact-patch solver or ground-contact mechanics model was impl
 
 ## 5. Screenshots
 
-Located in `screenshots_motorcycle_tires/`:
-
-1. `01_tire_profile_closeup.png` — close-up of the mounted rounded tire profile, rim and suspension arm.
-2. `02_both_rear_wheels_neutral.png` — both rear wheels and rear suspension in neutral.
-3. `03_rear_suspension_15deg_lean.png` — 15° lean configuration.
-4. `04_rear_suspension_30deg_lean.png` — 30° lean configuration.
-5. `05_tire_cross_section_front_view.png` — isolated tire front view showing width/rounded crown silhouette.
-6. `06_tire_cross_section_side_view.png` — tire and rim side view.
-7. `07_tire_profile_isolated_3q.png` — isolated tire 3/4 view of the rounded toroidal profile.
-8. `08_tire_cross_section_profile_sketch.png` — 2D parametric cross-section profile (crown arc, shoulder/sidewall arcs and bead line).
-
-### Mirrored configuration/scene screenshots (with new tires)
-
-Also generated in `screenshots_motorcycle_tires/` to mirror the scene set in `screenshots/`:
+Current screenshots are in `screenshots/001-rear-suspension/`:
 
 - `01_neutral.png` — neutral assembly
 - `02_positive_lean_control_15.png` — positive lean-control 15°

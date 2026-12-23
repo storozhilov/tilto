@@ -1,7 +1,7 @@
 # TILTO Rear Suspension — Corrected Architecture Report
 
-Model file: `TILTO_Rear_Suspension.FCStd`  
-Original model backup: `TILTO_Rear_Suspension_ORIGINAL_BACKUP.FCStd`
+Model file: `src/suspension/rear/TILTO_Rear_Suspension.FCStd`  
+Original model backup: `backups/TILTO_Rear_Suspension_ORIGINAL_BACKUP.FCStd`
 
 ## 1. What was wrong with the previous model
 
@@ -27,9 +27,9 @@ Modified incrementally in the existing document; the differential mechanism, fra
   - The differential still drives only the lean-control arms through the pivot shafts.
 - **Per-side suspension components**
   - **Suspension_Arm** — adapted from the existing `Left_Lean_Arm` / `Right_Lean_Arm` bodies rather than rebuilt from scratch. The arm beam, hub, and wheel-end boss were retained. The hub was bored concentrically, and a compact lower shock clevis/ mounting bracket was added near the wheel end. Internal body names remain `Left_Lean_Arm` / `Right_Lean_Arm` for continuity; labels are `Left_Suspension_Arm` / `Right_Suspension_Arm`.
-  - **Lean_Control_Arm** — new separate bodies (`Left_Lean_Control_Arm`, `Right_Lean_Control_Arm`). Each has a hub on the common pivot axis and two parallel side plates ending in a distal clevis carrying the upper shock mount. It does not carry the wheel.
-  - **Bearing_Support** — new coaxial bushing sleeve bodies (`Left_Bearing_Support`, `Right_Bearing_Support`) fitted between the pivot shaft and the suspension-arm hub bore.
-  - **Pivot_Shaft** — retained and lengthened to pass through the suspension-arm hub/bearing support and into the outboard lean-control arm hub. It is keyed/attached to the lean-control arm and differential side gear.
+  - **Lean_Control_Arm** — new separate bodies (`Left_Lean_Control_Arm`, `Right_Lean_Control_Arm`). Each has a hub centred on the common pivot station `x_CAD = ±450 mm`; the hub is a coaxial sleeve passing through the suspension-arm hub/bearing and extending outboard to the fork/side plates. The parallel side plates end in a distal clevis carrying the upper shock mount, offset outboard by `ShockLateralOffset = 57 mm` (shock plane `x_CAD = ±507 mm`). It does not carry the wheel.
+  - **Bearing_Support** — new coaxial bushing sleeve bodies (`Left_Bearing_Support`, `Right_Bearing_Support`) fitted between the lean-control arm hub OD and the suspension-arm hub bore.
+  - **Pivot_Shaft** — retained and sized to pass through the suspension-arm hub/bearing support and into the lean-control arm hub sleeve centred at `x_CAD = ±450 mm`. It is keyed/attached to the lean-control arm and differential side gear.
   - **Wheel_Carrier, Wheel, Wheel_Rim** — retained; their placement expressions now follow the independent suspension-arm angle instead of the lean-control angle.
   - **Shock_Absorber** — retained as a telescopic barrel + rod body per side, with feature labels `Upper_Mount`, `Lower_Mount`, `Cylinder`, `Piston_Rod`. Both mounting eyes now connect to the two arms, not to the frame.
   - Removed the obsolete `Left_Shock_Upper_Bracket` / `Right_Shock_Upper_Bracket` bodies from the old single-arm architecture.
@@ -38,11 +38,11 @@ Modified incrementally in the existing document; the differential mechanism, fra
   - Changed shock mount coordinates to local arm coordinates:
     - Lower mount on suspension arm: `ShockLowerMountY = -250 mm`, `ShockLowerMountZ = +20 mm` in the suspension-arm pivot frame, near the wheel end.
     - Upper mount on lean-control arm: `ShockUpperMountY = +50 mm`, `ShockUpperMountZ = +80 mm` in the lean-control-arm pivot frame.
-    - `ShockLateralOffset = 57 mm` outboard of the arm pivot planes, placing both shock mounts and the lean-control arm in a common outboard plane.
+    - `ShockLateralOffset = 57 mm` applied only to the shock clevises/mount geometry and outboard fork; both arm hubs remain centred at the common pivot stations `x_CAD = ±450 mm`.
   - Added `LeftSuspensionArmAngle` and `RightSuspensionArmAngle` as independent suspension-arm angle parameters (driven from `Configurations`).
   - Added `ShockSpringStiffness = 80` (numeric N/mm) and `ShockDampingCoefficient = 6` (numeric N·s/mm).
   - Added bearing/lean-arm geometry parameters (`ArmHubBoreRadius`, `BearingOuterRadius`, `BearingInnerRadius`, `BearingEndInset`, `LeanArmHubRadius`, `LeanArmHubLength`, `LeanArmPlateWidth`, `LeanArmDistalExtension`, etc.).
-  - Extended `DiffShaftLength` to reach the outboard lean-control arm hub.
+  - Extended `DiffShaftLength` to reach the outboard end of the lean-control arm hub sleeve (hub centred at `x_CAD = ±450 mm`).
   - Removed obsolete old frame/upper shock-bracket parameters that no longer belong to the corrected load path.
 - **Kinematic_Constraints**
   - Preserved the differential constraint `LeftArmAngle + RightArmAngle = 0`.
@@ -62,19 +62,20 @@ The actual connection arrangement is:
 
 ```text
 Differential side gear
-    -> pivot shaft (rotates with lean-control arm)
-        -> lean-control arm hub (keyed/attached to shaft)
-        -> suspension-arm bearing sleeve around shaft
-        -> suspension-arm hub bore containing the bearing sleeve
+    -> pivot shaft (differential output / lean-control input)
+        -> lean-control arm hub sleeve centred at x_CAD = ±450 mm (keyed to shaft)
+        -> radial running clearance around lean-control hub OD
+        -> bearing sleeve (rotates with suspension arm)
+        -> suspension-arm hub bore (rotates with suspension arm)
         -> suspension arm / wheel carrier / wheel
 ```
 
 - The suspension-arm hub is annular and concentrically supports a separate bearing/bushing sleeve (`Bearing_Support`).
-- The bearing sleeve inner radius is `DiffShaftRadius + 1 mm` (13 mm vs 12 mm shaft), giving radial running clearance around the shaft.
 - The bearing sleeve outer radius matches the suspension-arm hub bore radius (24 mm).
-- The suspension arm is therefore free to rotate independently about the same axis as the lean-control arm.
+- The lean-control arm hub is a coaxial sleeve of radius `LeanArmHubRadius = 20 mm` and length `LeanArmHubLength = 90 mm`, centred at `x_CAD = ±450 mm`. It passes through the bearing sleeve and suspension-arm hub bore; the bearing sleeve inner radius is `LeanArmHubRadius + BearingRadialClearance = 20.5 mm`, giving 0.5 mm radial running clearance around the lean-control hub.
+- Both suspension-arm and lean-control-arm hubs therefore share the same pivot stations `x_CAD = ±450 mm` and are not separated axially. The 57 mm shock lateral offset is applied only outboard of the hub: the lean-control arm's side plates/fork and upper shock clevis are placed on the `x_CAD = ±507 mm` shock plane, while the lower shock clevis on the suspension arm is also at `x_CAD = ±507 mm`.
+- The suspension arm is free to rotate independently about the same axis as the lean-control arm.
 - The two arms are separate solids and are not rigidly joined. There is no expression or geometric joint locking `SuspensionArmAngle` to the lean-control angle.
-- Axially, the suspension-arm hub and lean-control arm hub are separated: the suspension hub occupies the inboard station around `x = ±450 mm`; the lean-control arm hub and side plates sit outboard around `x = ±507 mm` with a gap between hubs.
 
 ## 4. How the shock absorber transmits force
 
@@ -166,7 +167,7 @@ The corrected CAD model implements the correct load topology and independent DOF
 
 ## 9. Screenshots
 
-Updated screenshots are in `screenshots/`:
+Updated screenshots are in `screenshots/001-rear-suspension/`:
 
 - `01_neutral.png` — neutral configuration
 - `02_positive_lean_control_15.png` — positive lean-control angle +15°
@@ -185,9 +186,10 @@ Color key: frame grey; suspension arms red (left) / blue (right); lean-control a
 
 ### Coordinate frame and angle conventions
 
-- Right-handed frame: origin on nominal ground under differential centre; `+X` lateral right, `+Y` longitudinal forward, `+Z` vertical up.
-- Pivot axis parallel to `+X` at `y = 0`, `z = AxleHeight = 225 mm`; left/right pivot centres at `x = −450 / +450 mm`.
-- Positive rotations follow the right-hand rule about `+X`. Because arms extend rearward (`−Y`) at neutral, a positive arm angle moves the wheel/distal end downward. Positive `LeanAngle` is a left-lean configuration (`LeftLeanControlAngle = +LeanAngle`, `RightLeanControlAngle = −LeanAngle`).
+- Vehicle frame (`AGENTS.md`): right-handed; `X_V` longitudinal positive forward, `Y_V` transverse positive left, `Z_V` vertical up.
+- Rear-suspension CAD local model frame: origin on nominal ground under differential centre; `+X_CAD` lateral right, `+Y_CAD` longitudinal forward, `+Z_CAD` vertical up. Mapping: `X_V = +Y_CAD`, `Y_V = −X_CAD`, `Z_V = +Z_CAD` (inverse: `X_CAD = −Y_V`, `Y_CAD = +X_V`, `Z_CAD = +Z_V`).
+- Pivot axis is one common lateral axis parallel to local `+X_CAD` at `y_CAD = 0`, `z_CAD = AxleHeight = 225 mm`; left/right arm pivot centres at `x_CAD = −450 / +450 mm`. Frame shaft support bearings at `x_CAD = ±300 mm` support the same pivot shaft inboard of the arm hubs and do not define additional pivots.
+- Positive rotations follow the right-hand rule about local `+X_CAD` (vehicle right, `−Y_V`). Because arms extend rearward (`−Y_CAD`) at neutral, a positive arm angle moves the wheel/distal end downward. Positive `LeanAngle` is a left-lean configuration (`LeftLeanControlAngle = +LeanAngle`, `RightLeanControlAngle = −LeanAngle`).
 - Suspension arm positive angle lowers the wheel centre (droop/rebound); negative raises it (bump/compression): `z_wheel = AxleHeight − SuspensionArmLength·sin(phi)`.
 - Relative angle `delta = phi_suspension − theta_lean_control`. Validated operating envelope: `|LeanAngle| <= 30°`, `|SuspensionArmAngle| <= 30°` (bump limit −30°, droop limit +30°), `|relative arm angle| <= 30°`, shock length 250–350 mm. Presets use up to ±24° suspension angle at ±30° lean and ±12° for road irregularities.
 
