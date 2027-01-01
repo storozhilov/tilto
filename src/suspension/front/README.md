@@ -31,6 +31,7 @@ Main geometry preserved from the rear model:
 - Left/right pivot shafts and lean-control arms at `x_CAD = ±450 mm`, driven by main side gears with `theta_left + theta_right = 0`.
 - Independent left/right suspension arms at `x_CAD = ±450 mm`, extending to wheel end at `y_CAD = -350 mm`.
 - Shock absorbers between suspension arms and lean-control-arm distal clevises.
+- Lean-control arm side plates are vertical in the neutral position: `ShockUpperMountY = 0 mm`, `ShockUpperMountZ = 94.34 mm` (preserving the original 94.34 mm radial mount distance), giving `LeanArmPlateAngle = 90 deg` and preserved `LeanArmPlateLength = 112.34 mm`. Shock absorber lengths change accordingly (neutral 260.8 mm).
 - Rear derived parameters: `LeanAngle`, `LeftSuspensionArmAngle`, `RightSuspensionArmAngle`, `Shock*`, tire profile, etc.
 - `Configurations` presets still drive lean and suspension-arm angles through `Parameters` (`UsePreset`, `SelectedConfig`, or manual mode).
 - **Lean clarification:** in this rear-derived architecture the main differential counter-rotates the lean-control arms; the body-to-wheel lean relationship is structurally fixed at 1:1 and the wheels have no separate camber DOF. The `LeanAngle` presets represent chassis/body lean via opposite left/right arm deflection, not wheel camber. There is no independent `front_wheel_lean_ratio` parameter; see `specs/architecture/front-suspension-kinematics.md`.

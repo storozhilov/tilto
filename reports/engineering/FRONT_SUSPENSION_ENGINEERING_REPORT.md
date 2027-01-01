@@ -43,6 +43,7 @@ The steering output shafts are nested coaxially inside hollow main tilt output c
 - **Provisional front packaging**:
   - `FrontWheelbasePosition = 350 mm` is an independent longitudinal pivot-to-wheel-centre parameter, separate from `SuspensionArmLength`. It drives the arm beam length/end boss, steering knuckle placement, wheel placement and steering-rod endpoints. A verification change to 400 mm moved the arm beam, arm end boss, knuckles, wheels and rod endpoints consistently without editing arm angles.
   - `WheelCarrierLateralOffset = 255 mm`, `WheelXOffset = 705 mm`, `TrackWidth = 1410 mm` (increased from rear 150/600/1200 mm) to keep the steered tire envelope clear of the rear-derived shock absorbers over ±25° steering.
+- **Lean arm plate orientation**: lean-control arm side plates are vertical in neutral. `ShockUpperMountY` was changed from 50 mm to `0 mm` and `ShockUpperMountZ` from 80 mm to `94.34 mm` (`sqrt(50^2 + 80^2)`), preserving the original 94.34 mm radial mount distance and 112.34 mm plate length while setting `LeanArmPlateAngle = 90 deg`. Recompute succeeds with no invalid objects, and interference checks at presets A-G show no new unintended intersections. Shock lengths change as a consequence: neutral 260.8 mm (was 305.9 mm); presets B/C/D/E remain within 250-350 mm, while the left-bump preset F reaches 241.5 mm, below the provisional 250 mm minimum - shock stroke/mount geometry should be revisited if bump travel is required.
 - **Steering input rear-end parameter**: `Parameters.SteeringInputShaftRearEndOffset` (default 155 mm) is a positive-length parameter driving the steering input shaft length, steering input wheel Y position (`-offset`) and wheel hub position (`-offset - 7 mm`). Verified with `155 -> 180 mm`: shaft height changed 136 -> 161 mm, wheel Y changed -155 -> -180 mm, hub Y changed -162 -> -187 mm.
 - **Lean relationship clarification**: the rear-derived architecture fixes the body-to-wheel lean relationship at 1:1 through equal main-differential side gears, counter-rotating lean-control arms and shocks acting on independent suspension arms. Wheels have no separate camber DOF; `LeanAngle` presets represent chassis/body lean by opposite arm deflection, not wheel camber. No `front_wheel_lean_ratio` parameter is implemented; see `specs/architecture/front-suspension-kinematics.md`.
 - **Groups**: added `Steering_Mechanism`; new left/right steering components added to `Left_Assembly` / `Right_Assembly`.
@@ -91,16 +92,16 @@ Using `Configurations.UsePreset = False` manual angles (or preserved presets) an
 
 | Configuration | Tilt L/R (°) | Susp arm L/R (°) | Steering shaft L/R (°) | Knuckle L/R (°) | Rod L/R (mm) | Shock L (mm) |
 |---|---:|---:|---:|---:|---:|---:|
-| Neutral | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 368.5 / 368.5 | 305.9 |
-| Lean +15° | +15 / -15 | +12 / -12 | 0 / 0 | 0 / 0 | 366.6 / 370.5 | 302.3 |
-| Lean -15° | -15 / +15 | -12 / +12 | 0 / 0 | 0 / 0 | 370.5 / 366.6 | 309.5 |
-| Lean +30° | +30 / -30 | +24 / -24 | 0 / 0 | 0 / 0 | 364.7 / 372.4 | 298.5 |
-| Lean -30° | -30 / +30 | -24 / +24 | 0 / 0 | 0 / 0 | 372.4 / 364.7 | 312.8 |
-| Steer +20° | 0 / 0 | 0 / 0 | +20 / -20 | +20 / +20 | 367.4 / 367.4 | 305.9 |
-| Steer -20° | 0 / 0 | 0 / 0 | -20 / +20 | -20 / -20 | 367.4 / 367.4 | 305.9 |
-| Steer +25° | 0 / 0 | 0 / 0 | +25 / -25 | +25 / +25 | 366.7 / 366.7 | 305.9 |
-| Combined (+20° steer, +15° lean, +12/-12° susp) | +15 / -15 | +12 / -12 | +20 / -20 | +20 / +20 | 366.1 / 368.6 | 302.3 |
-| Left bump | 0 / 0 | -12 / 0 | 0 / 0 | 0 / 0 | 370.5 / 368.5 | 290.5 |
+| Neutral | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 368.5 / 368.5 | 260.8 |
+| Lean +15° | +15 / -15 | +12 / -12 | 0 / 0 | 0 / 0 | 366.6 / 370.5 | 256.1 |
+| Lean -15° | -15 / +15 | -12 / +12 | 0 / 0 | 0 / 0 | 370.5 / 366.6 | 265.5 |
+| Lean +30° | +30 / -30 | +24 / -24 | 0 / 0 | 0 / 0 | 364.7 / 372.4 | 251.2 |
+| Lean -30° | -30 / +30 | -24 / +24 | 0 / 0 | 0 / 0 | 372.4 / 364.7 | 270.1 |
+| Steer +20° | 0 / 0 | 0 / 0 | +20 / -20 | +20 / +20 | 367.4 / 367.4 | 260.8 |
+| Steer -20° | 0 / 0 | 0 / 0 | -20 / +20 | -20 / -20 | 367.4 / 367.4 | 260.8 |
+| Steer +25° | 0 / 0 | 0 / 0 | +25 / -25 | +25 / +25 | 366.7 / 366.7 | 260.8 |
+| Combined (+20° steer, +15° lean, +12/-12° susp) | +15 / -15 | +12 / -12 | +20 / -20 | +20 / +20 | 366.1 / 368.6 | 256.1 |
+| Left bump | 0 / 0 | -12 / 0 | 0 / 0 | 0 / 0 | 370.5 / 368.5 | 241.5 |
 
 Checks:
 
