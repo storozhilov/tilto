@@ -136,7 +136,7 @@ Updated actual FreeCAD screenshots in `media/005-front-suspension/`:
 - `combined-motion.png` — +20° steering with +15° lean preset
 - `nested-shafts-detail.png` — isolated main differential outputs with nested steering input shaft, idler, inner sun gears and steering output shafts with end levers (housing/frame/suspension hidden)
 
-Animation: `media/005-front-suspension/front-suspension-animation.mp4` (21.5 s, 20 fps, 800×600) demonstrates neutral, lean ±18°, steering ±25°, combined lean + steering, independent left/right road-irregularity travel, and return to neutral.
+Animation: `media/005-front-suspension/front-suspension-animation.mp4` (25.0 s, 20 fps, 800×600) demonstrates transitions through neutral, tilt left, tilt-left + steer left, left-wheel bump, right-wheel pothole, transition to steer right while tilted left, right-wheel bump, left-wheel pothole, tilt right + steer right, right-wheel bump and left-wheel pothole while tilted right, then return to straight/vertical.
 
 ## Known Limitations
 
