@@ -61,7 +61,7 @@ Main geometry preserved from the rear model:
   - `Diff_SideGear_Left` / `Diff_SideGear_Right`,
   - `Left_Pivot_Shaft` / `Right_Pivot_Shaft`,
   - `Left_Lean_Control_Arm` / `Right_Lean_Control_Arm` hubs.
-- Steering output shafts run inside those bores from the inner sun gears `x_CAD = ±19 mm` to outboard ends `x_CAD = ±SteeringShaftOutboardOffset`, where `SteeringShaftOutboardOffset = PivotXOffset + LeanArmHubLength/2 + 10 mm = ±341.79 mm` (reduced from 505 mm with the narrower arm hubs). Steering-rod lever eyes move inward accordingly, putting the steering rods closer to the vehicle longitudinal centreline and reducing the neutral rod length to 353.3 mm.
+- Steering output shafts run inside those bores from the inner sun gears `x_CAD = ±19 mm` to outboard ends `x_CAD = ±SteeringShaftOutboardOffset`, where `SteeringShaftOutboardOffset = PivotXOffset + LeanArmHubOutboardReach + 10 mm = ±372.79 mm`. Steering-rod lever eyes move inward accordingly, putting the steering rods closer to the vehicle longitudinal centreline and giving a neutral rod length of **350.4 mm**. The lean-control arm hubs and main pivot/lean shafts were lengthened by the same 31 mm: hub length `LeanArmHubLength = InboardReach (45) + OutboardReach (76) = 121 mm`, pivot shaft length `DiffShaftLength = 305.79 mm`, so the hub outer face (`Face2` region) is coplanar with the lean-arm plate outer face (`Face13` plane) at `x_CAD = ±(PivotXOffset + OutboardReach) = ±362.79 mm`; the merged planar outer face spans the hub and plate.
 - The main differential housing received a clearance hole for the steering input shaft along `+Y_CAD` (forward).
 - The steering input shaft is independent of the main differential output/tilt path.
 
@@ -74,17 +74,18 @@ Main geometry preserved from the rear model:
 - **Vertical kingpin:** `LeftKnuckleVerticalKingpin` / `RightKnuckleVerticalKingpin` is radius `SteeringKnucklePinRadius = 15 mm` (30 mm diameter), length 115 mm (`SteeringKnuckleArmDrop + ArmForkCheekGap/2 + ArmForkCheekThickness + SteeringKnuckleKingpinOverhang = 60 + 30 + 15 + 10 mm`), extending from `z = -SteeringKnuckleArmDrop` (steering-arm level, 60 mm below axle) to 55 mm above the axle; it passes through both fork cheeks with 10 mm protrusion beyond the upper cheek. The 31 mm fork eye gives 0.5 mm radial clearance around the 30 mm kingpin.
 - **Knuckle spindle:** `LeftKnuckleSpindle` / `RightKnuckleSpindle` diameter 30 mm (`SteeringKnuckleSpindleRadius = 15 mm`), length `SteeringKnuckleSpindleLength = 45 mm`, running only from the kingpin axis outboard to the axle stub/flange; the previous unused inboard spindle pin (old `Face5`/`Face10`) was removed.
 - **Knuckle/fork alignment:** the knuckle is no longer world-vertical while the suspension arm moves. The knuckle placement rotation is `Rx(-α) * Rz(180° + θ)`, where `α` is the respective suspension-arm angle and `θ` the knuckle steer angle; its local `Z_CAD` kingpin axis therefore always coincides with the line through the centres of the two arm fork eyes. Wheel rim/tire placements and orientations follow the same transform, and wheel centres stay on the knuckle local spindle axis. Steering-rod eye endpoints also follow the tilted knuckle transform.
-- **Horizontal steering arm:** the old vertical steering-arm post cylinder was removed; the knuckle steering eye now connects to the bottom of the extended vertical kingpin through a horizontal cylinder (`KnuckleSteeringArmHorizontal`, radius `SteeringKnuckleArmRadius = 10 mm` = 20 mm diameter, length `SteeringKnuckleArmLength = 60 mm`) at `z = -SteeringKnuckleArmDrop = -60 mm`. The existing `KnuckleSteeringEye` sphere (radius `SteeringKnuckleJointRadius/2 = 9 mm`) and steering-rod endpoints follow the knuckle transform; neutral rod length is 353.3 mm and the neutral rod is approximately horizontal.
+- **Horizontal steering arm:** the old vertical steering-arm post cylinder was removed; the knuckle steering eye now connects to the bottom of the extended vertical kingpin through a horizontal cylinder (`KnuckleSteeringArmHorizontal`, radius `SteeringKnuckleArmRadius = 10 mm` = 20 mm diameter, length `SteeringKnuckleArmLength = 60 mm`) at `z = -SteeringKnuckleArmDrop = -60 mm`. The existing `KnuckleSteeringEye` sphere (radius `SteeringKnuckleJointRadius/2 = 9 mm`) and steering-rod endpoints follow the knuckle transform; neutral rod length is **350.4 mm** and the neutral rod is approximately horizontal.
 - **Diagonal arm-beam and shock lower mount:** each arm beam is a diagonal box from the hub to the fork bridge; `ArmBeam` is rotated in plan by `±MaxSteeringAngle`, and fork cheeks/bridge/bore are offset outboard by `ArmDiagonalOffset = FrontWheelbasePosition * tan(MaxSteeringAngle) = 163.21 mm`. The lower shock clevis remains at the existing arm-local outboard offset (`ShockLateralOffset = 57 mm`), which now lies on the **internal (vehicle-centre) side** of the diagonal arm beam. `LowerShockSupport` spans from the diagonal beam to the beam-side (outboard) shock ear without crossing the shock barrel; the shock absorber stays in the `x_CAD = ±(PivotXOffset + ShockLateralOffset) = ±343.79 mm` plane, still aligned with the lean-control arm upper clevis.
+- **Narrowed wheel track:** `TrackWidth` was reduced from 1410 to **1120 mm**, `WheelXOffset` from 705 to **560 mm**, and `WheelCarrierLateralOffset` from 255 to **110 mm** while the fork centres remain at `x_CAD = ±450 mm`. Knuckle axle-stub length/position and flange position follow the wheel offset: axle stub runs from the 45 mm spindle to `WheelCarrierLateralOffset + WheelCarrierAxleExtra = 130 mm` from the fork station; the radius-38 flange sits at axial offsets 63–75 mm, inside the rim cavity (rim inner radius 122 mm) and 10 mm inboard of the wheel-hub inner face, leaving brake-disc packaging inside the wheel as a non-modelled space. At maximum steering ±25° the minimum tire-to-suspension-arm clearance is **33 mm**; minimum tire-to-lean-arm clearance is **101 mm** over the checked lean/suspension combinations. No new tire/arm, flange/arm or hub/knuckle interference was found in presets A-G or the ±25° steering stress states.
 - `Left_Steering_Rod` / `Right_Steering_Rod` connect the shaft-end lever eyes to the knuckle arm eyes.
 
 ### Wheel placement and provisional front geometry
 
 - Wheels are driven by the same suspension arm angle and additionally steer with their knuckle angle about `+Z_CAD`.
-- Because the rear-model shock absorbers sit close to the wheel inner envelope, front track/outboard offset were increased provisionally:
-  - `WheelCarrierLateralOffset = 255 mm` (rear was 150 mm).
-  - `WheelXOffset = 705 mm`, `TrackWidth = 1410 mm` (rear 600/1200 mm).
-  - This keeps the steered tire envelope clear of the shocks through ±25° steering.
+- Because the rear-model shock absorbers sit close to the wheel inner envelope, front track/outboard offset were adjusted provisionally during development; the current minimized values are:
+  - `WheelCarrierLateralOffset = 110 mm` (was 255 mm; fork station to wheel centre).
+  - `WheelXOffset = 560 mm`, `TrackWidth = 1120 mm` (was 705/1410 mm).
+  - At ±25° steering the minimum tire-to-suspension-arm clearance is 33 mm; the radius-38 knuckle flange remains inside the rim cavity (inner radius 122 mm) with 10 mm clearance to the wheel hub inner face.
 - Knuckle axle stub extended to reach the outboard wheel hub bore.
 
 ## Interfaces
@@ -107,7 +108,15 @@ Main geometry preserved from the rear model:
 | `LeftSteeringGain` / `RightSteeringGain` | 1.0 / 1.0 |
 | `SteeringBoreRadius` | 5 mm |
 | `SteeringShaftRadius` | 4 mm |
-| `SteeringShaftOutboardOffset` | 341.79 mm derived (`PivotXOffset + LeanArmHubLength/2 + 10 mm`) |
+| `SteeringShaftOutboardOffset` | 372.79 mm derived (`PivotXOffset + LeanArmHubOutboardReach + 10 mm`) |
+| `TrackWidth` | 1120 mm (minimized track; was 1410 mm) |
+| `WheelXOffset` | 560 mm derived (`= TrackWidth/2`) |
+| `WheelCarrierLateralOffset` | 110 mm derived (`WheelXOffset - ForkEyeXOffset`) |
+| `WheelCarrierFlangeXOffset` | 75 mm derived (`WheelCarrierLateralOffset - WheelHubWidth/2 - WheelCarrierFlangeInset`) |
+| `LeanArmHubInboardReach` | 45 mm |
+| `LeanArmHubOutboardReach` | 76 mm derived (`ShockLateralOffset + LeanArmPlateThickness/2`) |
+| `LeanArmHubLength` | 121 mm derived (`InboardReach + OutboardReach`) |
+| `DiffShaftLength` | 305.79 mm derived (pivot shaft to hub outer face) |
 | `SteeringInputShaftEndOffset` | 981.97 mm derived (forward/column distance from differential centre to steering wheel centre; from height/angle formula) |
 | `SteeringColumnAngle` | 25° (steering column inclination above horizontal) |
 | `SteeringWheelHeightAboveFrameLowest` | 600 mm |
@@ -146,7 +155,7 @@ Main geometry preserved from the rear model:
 
 - Gear teeth are not modeled; simplified cones/hubs are used as in the rear model.
 - Steering rod closure is approximate: rod length is expression-driven between actual endpoints; it changes slightly with steering/lean/suspension (about 1.7–2.2 mm over tested ±20° steering and ±15° lean).
-- The wheel-end steering pivot is a simplified vertical kingpin/fork arrangement with the knuckle aligned to the arm fork; detailed bearing/ball-joint geometry is deferred. Because the steering eye follows the tilted knuckle, steering-rod length varies with suspension-arm angle (neutral 353.3 mm; 329.2-377.5 mm at ±24° arms), and bump-steer optimization is deferred. At manual arm angles near ±24° with zero lean a small pre-existing lean-control-arm/shock contact (~9.7 mm³) remains; preset configurations A-G and all other swept states remain free of new unintended interference.
+- The wheel-end steering pivot is a simplified vertical kingpin/fork arrangement with the knuckle aligned to the arm fork; detailed bearing/ball-joint geometry is deferred. Because the steering eye follows the tilted knuckle, steering-rod length varies with suspension-arm angle (neutral 350.4 mm; 326.1-374.8 mm at ±24° arms), and bump-steer optimization is deferred. At manual arm angles near ±24° with zero lean a small pre-existing lean-control-arm/shock contact (~9.7 mm³) remains; preset configurations A-G and all other swept states remain free of new unintended interference. Brake discs/calipers are not modeled; only the in-wheel flange/rim/hub packaging space is reserved.
 - The front track and wheel outboard offset were increased relative to the rear model for steered-wheel clearance; these are provisional packaging values.
 - Left/Right user-facing Labels, group labels and expression side names are swapped for the new orientation. FreeCAD's internal object `Name` identifiers are read-only through the API and may retain pre-flip tokens (for example the internal `Left_Lean_Arm` carries the `Right_Suspension_Arm` label); use the Labels as the authoritative side names.
 - The steering column extends ~982 mm from the differential centre to place the 360 mm steering wheel 600 mm above the frame lowest point; the steering wheel sits ~890 mm along `+Y_CAD` from the differential in the current arrangement and should be checked against the future cockpit/chassis envelope.
