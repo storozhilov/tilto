@@ -96,7 +96,7 @@ Main geometry preserved from the rear model:
 | `SteeringBoreRadius` | 5 mm |
 | `SteeringShaftRadius` | 4 mm |
 | `SteeringShaftOutboardOffset` | 505 mm |
-| `SteeringInputShaftRearEndY` | -155 mm |
+| `SteeringInputShaftRearEndOffset` | 155 mm (rearward distance from differential centre to steering input shaft/wheel end) |
 | `SteeringLeverRadius` | 60 mm |
 | `SteeringKnuckleArmLength` | 60 mm |
 | `SteeringKnuckleArmDrop` | 50 mm |
