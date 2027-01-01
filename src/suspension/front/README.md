@@ -69,10 +69,12 @@ Main geometry preserved from the rear model:
 - Each steering output shaft has an end lever (`Left_SteeringShaftKnuckle` / `Right_SteeringShaftKnuckle`) extending downward `-Z_CAD` by `SteeringLeverRadius = 60 mm`, with an eye at its tip.
 - Each wheel steering knuckle (`Left_Steering_Knuckle` / `Right_Steering_Knuckle`) replaces the rear wheel carrier.
 - The knuckle pivots about a vertical steering axis at the arm wheel-end point `(x_CAD = ±450 mm, y_CAD = +FrontWheelbasePosition * cos(α), z_CAD = AxleHeight - FrontWheelbasePosition * sin(α))`, where `α` is the respective suspension-arm angle.
-- The knuckle has an explicit vertical kingpin (`LeftKnuckleVerticalKingpin` / `RightKnuckleVerticalKingpin`, radius 10 mm, length 44 mm, along `Z_CAD`) that sits inside the 25 mm radius arm-boss bore and defines the vertical steering pivot; the knuckle and wheel rotate about this vertical axis.
-- Inboard steering arm length `SteeringKnuckleArmLength = 60 mm` with vertical drop `SteeringKnuckleArmDrop = 50 mm` (to keep the steering rod below the suspension arm and shock absorber).
+- **Arm-end kingpin fork:** the previous outer-tube `WheelEndBoss` and lateral `ArmSteeringBossBore` were removed and replaced by a fork made of two horizontal annular cheeks (`ArmForkCheekUpper` / `ArmForkCheekLower`) of outer radius `ArmEndBossRadius = 36 mm`, eye bore diameter 31 mm (`ArmForkHoleRadius = 15.5 mm`), thickness `ArmForkCheekThickness = 15 mm`, separated by `ArmForkCheekGap = 60 mm` (cheek inner faces at `z = ±30 mm`, outer faces at `±45 mm`). A rear bridge (`ArmForkBridge`, 34 mm wide, 30 mm long, 90 mm tall starting 32 mm behind the kingpin axis) joins the cheeks to the arm beam; the arm beam is trimmed to end at `FrontWheelbasePosition - ArmEndBossRadius = 314 mm` so it does not intrude into the fork eye or spindle path.
+- **Vertical kingpin:** `LeftKnuckleVerticalKingpin` / `RightKnuckleVerticalKingpin` is radius `SteeringKnucklePinRadius = 15 mm` (30 mm diameter), length 115 mm (`SteeringKnuckleArmDrop + ArmForkCheekGap/2 + ArmForkCheekThickness + SteeringKnuckleKingpinOverhang = 60 + 30 + 15 + 10 mm`), extending from `z = -SteeringKnuckleArmDrop` (steering-arm level, 60 mm below axle) to 55 mm above the axle; it passes through both fork cheeks with 10 mm protrusion beyond the upper cheek. The 31 mm fork eye gives 0.5 mm radial clearance around the 30 mm kingpin.
+- **Knuckle spindle:** `LeftKnuckleSpindle` / `RightKnuckleSpindle` diameter 30 mm (`SteeringKnuckleSpindleRadius = 15 mm`), length `SteeringKnuckleSpindleLength = 45 mm`, running only from the kingpin axis outboard to the axle stub/flange; the previous unused inboard spindle pin (old `Face5`/`Face10`) was removed.
+- **Knuckle/fork alignment:** the knuckle is no longer world-vertical while the suspension arm moves. The knuckle placement rotation is `Rx(-α) * Rz(180° + θ)`, where `α` is the respective suspension-arm angle and `θ` the knuckle steer angle; its local `Z_CAD` kingpin axis therefore always coincides with the line through the centres of the two arm fork eyes. Wheel rim/tire placements and orientations follow the same transform, and wheel centres stay on the knuckle local spindle axis. Steering-rod eye endpoints also follow the tilted knuckle transform.
+- **Horizontal steering arm:** the old vertical steering-arm post cylinder was removed; the knuckle steering eye now connects to the bottom of the extended vertical kingpin through a horizontal cylinder (`KnuckleSteeringArmHorizontal`, radius `SteeringKnuckleArmRadius = 10 mm` = 20 mm diameter, length `SteeringKnuckleArmLength = 60 mm`) at `z = -SteeringKnuckleArmDrop = -60 mm`. The existing `KnuckleSteeringEye` sphere (radius `SteeringKnuckleJointRadius/2 = 9 mm`) and steering-rod endpoints follow the knuckle transform; neutral rod length is 368.4 mm and the neutral rod is approximately horizontal.
 - `Left_Steering_Rod` / `Right_Steering_Rod` connect the shaft-end lever eyes to the knuckle arm eyes.
-- The suspension arm wheel-end boss received a lateral bore radius 25 mm (`Left/RightArmSteeringBossBore`) that accepts the knuckle central spindle through the full steering range and keeps the arm–knuckle interface clear.
 
 ### Wheel placement and provisional front geometry
 
@@ -113,7 +115,18 @@ Main geometry preserved from the rear model:
 | `DifferentialAssemblyRotationAngle` | 25° derived (`= SteeringColumnAngle`, about lean-arm X axle; reduced by 130° from previous 155°) |
 | `SteeringLeverRadius` | 60 mm |
 | `SteeringKnuckleArmLength` | 60 mm |
-| `SteeringKnuckleArmDrop` | 50 mm |
+| `SteeringKnuckleArmDrop` | 60 mm |
+| `SteeringKnuckleArmRadius` | 10 mm (20 mm diameter horizontal steering arm cylinder) |
+| `SteeringKnucklePinRadius` | 15 mm (30 mm diameter vertical kingpin) |
+| `SteeringKnuckleSpindleRadius` | 15 mm (30 mm diameter knuckle spindle) |
+| `SteeringKnuckleSpindleLength` | 45 mm outboard from kingpin axis (unused inboard pin removed) |
+| `SteeringKnuckleJointRadius` | 18 mm (steering eye diameter; radius 9 mm) |
+| `SteeringKnuckleKingpinOverhang` | 10 mm above upper fork cheek |
+| `ArmEndBossRadius` | 36 mm (fork cheek outer radius) |
+| `ArmForkCheekGap` | 60 mm between fork cheek inner faces |
+| `ArmForkCheekThickness` | 15 mm |
+| `ArmForkHoleRadius` | 15.5 mm (cheek eye diameter 31 mm) |
+| `ArmForkBridgeLength` / `ArmForkBridgeStartOffset` | 30 mm / 32 mm |
 | `InnerGearConeHeight/InnerRadius/OuterRadius/Hub*` | 6 / 9 / 15 / 8 mm, hubs 4 mm |
 
 ## Dependencies
@@ -125,7 +138,7 @@ Main geometry preserved from the rear model:
 
 - Gear teeth are not modeled; simplified cones/hubs are used as in the rear model.
 - Steering rod closure is approximate: rod length is expression-driven between actual endpoints; it changes slightly with steering/lean/suspension (about 1.7–2.2 mm over tested ±20° steering and ±15° lean).
-- The wheel-end steering pivot is a simplified vertical kingpin/spindle arrangement; detailed bearing/ball-joint geometry and bump-steer optimization are deferred.
+- The wheel-end steering pivot is a simplified vertical kingpin/fork arrangement with the knuckle aligned to the arm fork; detailed bearing/ball-joint geometry is deferred. Because the steering eye now follows the tilted knuckle, steering-rod length varies more with suspension-arm angle than before (neutral 368.4 mm; 345.3-391.7 mm at ±24° arms), and bump-steer optimization is deferred.
 - The front track and wheel outboard offset were increased relative to the rear model for steered-wheel clearance; these are provisional packaging values.
 - Left/Right user-facing Labels, group labels and expression side names are swapped for the new orientation. FreeCAD's internal object `Name` identifiers are read-only through the API and may retain pre-flip tokens (for example the internal `Left_Lean_Arm` carries the `Right_Suspension_Arm` label); use the Labels as the authoritative side names.
 - The steering column extends ~982 mm from the differential centre to place the 360 mm steering wheel 600 mm above the frame lowest point; the steering wheel sits ~890 mm along `+Y_CAD` from the differential in the current arrangement and should be checked against the future cockpit/chassis envelope.
