@@ -39,6 +39,10 @@ Main geometry preserved from the rear model:
 - `Configurations` presets still drive lean and suspension-arm angles through `Parameters` (`UsePreset`, `SelectedConfig`, or manual mode).
 - **Lean clarification:** in this rear-derived architecture the main differential counter-rotates the lean-control arms; the body-to-wheel lean relationship is structurally fixed at 1:1 and the wheels have no separate camber DOF. The `LeanAngle` presets represent chassis/body lean via opposite left/right arm deflection, not wheel camber. There is no independent `front_wheel_lean_ratio` parameter; see `specs/architecture/front-suspension-kinematics.md`.
 - **Independent longitudinal wheel position:** `Parameters.FrontWheelbasePosition` (default 350 mm) is independent of `Parameters.SuspensionArmLength` and drives the arm beam/wheel-end boss, knuckle, wheel placements and steering rod endpoints.
+- **Differential cluster tilt / steering column:** the differential housing, carrier, main pinions, driven/idler inner steering pinions and steering input shaft are grouped under `Differential_Cluster_Tilt` and rotated about the lean-arm lateral `X_CAD` axle through the differential centre by `DifferentialAssemblyRotationAngle = SteeringColumnAngle` (25°), i.e. reduced by 130° about the axle from the previous 155° arrangement. The differential centre and lateral outputs remain on the lean-arm axle while the steering column is inclined ~25° above horizontal along `+Y_CAD`. The output side gears and steering output shafts/rods remain aligned with the lean arms and steering knuckles.
+- **Steering column length and wheel height:** `SteeringInputShaftEndOffset` is derived from `FrameLowestPointZ (40 mm)`, `SteeringWheelHeightAboveFrameLowest (600 mm)`, `AxleHeight (225 mm)` and `SteeringColumnAngle (25°)`: `(40 + 600 - 225) / sin(25°) = 981.97 mm`. The steering wheel centre is therefore at `(0, +889.97, 640) mm` neutral: 600 mm above the frame lowest point, inclined 25° above horizontal.
+- **Steering wheel size:** `SteeringWheelDiameter = 360 mm`, `SteeringWheelRimTubeRadius = 4 mm`; the steering wheel torus outer radius is 180 mm.
+- **Frame:** no frame clearance cut-outs are required or included in the current arrangement (`Frame_SteeringColumnClearance` and `Frame_PinionClearance` were removed). The tilted differential/steering assembly clears the original frame geometry at all validated presets.
 
 ## Front-specific additions
 
@@ -82,7 +86,7 @@ Main geometry preserved from the rear model:
 ## Interfaces
 
 - **Main differential/tilt output:** `Left/RightSideGearAngle = ±LeanAngle`, `LeftArmAngle = +LeanAngle`, `RightArmAngle = -LeanAngle`; `theta_left + theta_right = 0`.
-- **Steering input:** `Parameters.SteeringAngle` drives `Steering_Input_Shaft`; positive = steer left.
+- **Steering input:** `Parameters.SteeringAngle` drives `Steering_Input_Shaft`; positive = steer left. The steering input shaft/column is inclined 25° above horizontal by `SteeringColumnAngle = 25°` via the `Differential_Cluster_Tilt` parent; the differential outputs stay on the lean-arm axle.
 - **Inner inverter:** `SteeringPlanetAngle = -SteeringAngle`; `SteeringIdlerAngle = -SteeringPlanetAngle` about `+Y_CAD`; inner sun/steering output shafts for the flipped orientation: `LeftSteeringShaftAngle = +SteeringPlanetAngle / InnerDifferentialRatio`, `RightSteeringShaftAngle = -SteeringPlanetAngle / InnerDifferentialRatio` about `+X_CAD`; `SteeringThetaSum = 0`.
 - **Knuckles:** `LeftKnuckleSteerAngle = -LeftSteeringShaftAngle * LeftSteeringGain`; `RightKnuckleSteerAngle = +RightSteeringShaftAngle * RightSteeringGain`; both same sign about `+Z_CAD` (parallel steering provision; gains are separate for future Ackermann work).
 - **Suspension:** independent `Left/RightSuspensionArmAngle` through `Parameters`/`Configurations`; shock lengths and angles recomputed by expressions from mounts.
@@ -100,7 +104,13 @@ Main geometry preserved from the rear model:
 | `SteeringBoreRadius` | 5 mm |
 | `SteeringShaftRadius` | 4 mm |
 | `SteeringShaftOutboardOffset` | 505 mm |
-| `SteeringInputShaftEndOffset` | 155 mm (forward distance from differential centre to steering input shaft/wheel end along `+Y_CAD`) |
+| `SteeringInputShaftEndOffset` | 981.97 mm derived (forward/column distance from differential centre to steering wheel centre; from height/angle formula) |
+| `SteeringColumnAngle` | 25° (steering column inclination above horizontal) |
+| `SteeringWheelHeightAboveFrameLowest` | 600 mm |
+| `FrameLowestPointZ` | 40 mm |
+| `SteeringWheelDiameter` | 360 mm |
+| `SteeringWheelRimTubeRadius` | 4 mm |
+| `DifferentialAssemblyRotationAngle` | 25° derived (`= SteeringColumnAngle`, about lean-arm X axle; reduced by 130° from previous 155°) |
 | `SteeringLeverRadius` | 60 mm |
 | `SteeringKnuckleArmLength` | 60 mm |
 | `SteeringKnuckleArmDrop` | 50 mm |
@@ -118,6 +128,7 @@ Main geometry preserved from the rear model:
 - The wheel-end steering pivot is a simplified vertical kingpin/spindle arrangement; detailed bearing/ball-joint geometry and bump-steer optimization are deferred.
 - The front track and wheel outboard offset were increased relative to the rear model for steered-wheel clearance; these are provisional packaging values.
 - Left/Right user-facing Labels, group labels and expression side names are swapped for the new orientation. FreeCAD's internal object `Name` identifiers are read-only through the API and may retain pre-flip tokens (for example the internal `Left_Lean_Arm` carries the `Right_Suspension_Arm` label); use the Labels as the authoritative side names.
+- The steering column extends ~982 mm from the differential centre to place the 360 mm steering wheel 600 mm above the frame lowest point; the steering wheel sits ~890 mm along `+Y_CAD` from the differential in the current arrangement and should be checked against the future cockpit/chassis envelope.
 - No dynamic simulation, strength or manufacturing validation was performed.
 
 ## Related documentation
