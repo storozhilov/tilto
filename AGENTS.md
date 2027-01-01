@@ -54,7 +54,7 @@ Follow this repository structure:
 ```text
 src/            Native FreeCAD models and engineering source files.
 specs/          Engineering specifications and task definitions.
-screenshots/    Screenshots documenting implementation and validation.
+media/    Screenshots documenting implementation and validation.
 reports/        Engineering reports and validation results.
 scripts/        Automation, model validation and utility scripts.
 references/     Original sketches, photographs, diagrams and research.
@@ -100,14 +100,14 @@ Task specifications describe individual implementation tasks.
 
 Every non-trivial CAD modification must have an associated task specification.
 
-### screenshots/
+### media/
 
 Store PNG screenshots demonstrating the result of completed tasks.
 
 Use task-based directories:
 
 ```text
-screenshots/
+media/
     001-rear-suspension/
     002-correct-shock-mounts/
 ```

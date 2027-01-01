@@ -167,7 +167,7 @@ The corrected CAD model implements the correct load topology and independent DOF
 
 ## 9. Screenshots
 
-Updated screenshots are in `screenshots/001-rear-suspension/`:
+Updated screenshots are in `media/001-rear-suspension/`:
 
 - `01_neutral.png` — neutral configuration
 - `02_positive_lean_control_15.png` — positive lean-control angle +15°

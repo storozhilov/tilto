@@ -57,5 +57,5 @@ Top-level objects in `TILTO_Rear_Suspension.FCStd`:
 
 - Specifications: `specs/tasks/001-rear-suspension-kinematic-cad-model.md`, `specs/tasks/002-correct-rear-suspension-architecture.md`, `specs/tasks/003-motorcycle-profile-tires.md`.
 - Reports: `reports/engineering/REAR_SUSPENSION_ENGINEERING_REPORT.md`, `reports/engineering/TIRE_PROFILE_UPDATE_REPORT.md`.
-- Screenshots: `screenshots/001-rear-suspension/`.
+- Screenshots: `media/001-rear-suspension/`.
 - Previous model backups: `backups/` (kept outside `src/`, ignored by Git; historical versions are also retained in Git history).
