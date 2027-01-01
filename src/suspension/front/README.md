@@ -12,6 +12,8 @@ This subsystem contains the front-suspension derivative of the TILTO rear suspen
 
 The existing rear components are retained: frame, main differential housing/carrier/side gears/pinions, left/right lean-control arms, left/right suspension arms, bearing supports, shock absorbers, springs/damper parameters, rim/wheel geometry and parametric motorcycle-profile tires.
 
+**Orientation:** the front module is turned around back-to-front relative to the initial rear-copied layout, i.e. rotated 180° about the vertical `Z_CAD` axis. Front wheels are ahead of the pivot at `+Y_CAD` (`+FrontWheelbasePosition`), while the frame upper beam and cabin-side structure are behind at `-Y_CAD`. Left/Right labels and group contents are swapped accordingly so that Left remains the vehicle-left side (`-X_CAD`, `+Y_V`) and Right remains the vehicle-right side (`+X_CAD`, `-Y_V`).
+
 ## Files
 
 - `FrontSuspension.FCStd` — native editable FreeCAD document derived from `src/suspension/rear/TILTO_Rear_Suspension.FCStd`.
@@ -26,10 +28,10 @@ Local CAD frame (same mapping as the rear model):
 
 Main geometry preserved from the rear model:
 
-- Frame at the rear-model datum; differential centre at `(0, 0, 225) mm`.
+- Frame rotated 180° about `Z_CAD` relative to the rear model: upper beam behind at `y_CAD < 0`, wheels ahead at `y_CAD > 0`; differential centre at `(0, 0, 225) mm`.
 - Main tilt-control differential: fixed housing and carrier; side-gear outputs on lateral `X_CAD`; carrier cross-pin along `Z_CAD`; top/bottom pinions.
 - Left/right pivot shafts and lean-control arms at `x_CAD = ±450 mm`, driven by main side gears with `theta_left + theta_right = 0`.
-- Independent left/right suspension arms at `x_CAD = ±450 mm`, extending to wheel end at `y_CAD = -350 mm`.
+- Independent left/right suspension arms at `x_CAD = ±450 mm`, extending forward to wheel end at `y_CAD = +FrontWheelbasePosition (+350 mm neutral)`.
 - Shock absorbers between suspension arms and lean-control-arm distal clevises.
 - Lean-control arm side plates are vertical in the neutral position: `ShockUpperMountY = 0 mm`, `ShockUpperMountZ = 94.34 mm` (preserving the original 94.34 mm radial mount distance), giving `LeanArmPlateAngle = 90 deg` and preserved `LeanArmPlateLength = 112.34 mm`. Shock absorber lengths change accordingly (neutral 260.8 mm).
 - The previous two parallel lean-arm plates were replaced by a single main plate (`LeanArmPlateThickness = 38 mm`, `LeanArmPlateRootClearance = 10 mm`) with an integrated fork/clevis at the shock absorber mount end: `LeanArmForkSlotWidth = 22 mm`, producing two 8 mm fork cheeks around a slot from `z = ShockUpperMountZ - (ShockEyeOuterRadius + 10 mm)`. The shock absorber upper eye sits in the slot and is mounted through the fork cheeks with a pin (`UpperMountPin`, radius `ShockMountPinRadius = 6 mm`, length `LeanArmPlateThickness + 12 mm`) and matching ear hole.
@@ -44,8 +46,8 @@ Main geometry preserved from the rear model:
 
 - Scaled bevel gears located in the free central cavity inside the main differential cavity (main gear inner clearance starts at 27 mm).
 - Inner side gears: `x_CAD = ±9..±15 mm`, pitch radii `InnerGearInnerRadius = 9 mm` to `InnerGearOuterRadius = 15 mm`, with hubs to `±19 mm`.
-- Driven inner pinion: at `y_CAD = -9..-19 mm`, axis `Y_CAD`, connected to the steering input shaft/wheel extending toward `-Y_CAD`.
-- Idler inner pinion: at `y_CAD = +9..+19 mm`, rotating on a fixed carrier stub added to `Differential_Carrier`. A bore in the idler clears the fixed stub.
+- Driven inner pinion: at `y_CAD = +9..+19 mm` (ahead), axis `Y_CAD`, connected to the steering input shaft/wheel extending toward `+Y_CAD`.
+- Idler inner pinion: at `y_CAD = -9..-19 mm` (behind), rotating on a fixed carrier stub added to `Differential_Carrier`. A bore in the idler clears the fixed stub.
 - Inner sun hubs are attached to coaxial steering output shafts of radius `SteeringShaftRadius = 4 mm`.
 
 ### Nested shafts
@@ -55,14 +57,14 @@ Main geometry preserved from the rear model:
   - `Left_Pivot_Shaft` / `Right_Pivot_Shaft`,
   - `Left_Lean_Control_Arm` / `Right_Lean_Control_Arm` hubs.
 - Steering output shafts run inside those bores from the inner sun gears `x_CAD = ±19 mm` to outboard ends `x_CAD = ±SteeringShaftOutboardOffset = ±505 mm`.
-- The main differential housing received a clearance hole for the steering input shaft along `-Y_CAD`.
+- The main differential housing received a clearance hole for the steering input shaft along `+Y_CAD` (forward).
 - The steering input shaft is independent of the main differential output/tilt path.
 
 ### Steering shaft knuckles and steering rods
 
 - Each steering output shaft has an end lever (`Left_SteeringShaftKnuckle` / `Right_SteeringShaftKnuckle`) extending downward `-Z_CAD` by `SteeringLeverRadius = 60 mm`, with an eye at its tip.
 - Each wheel steering knuckle (`Left_Steering_Knuckle` / `Right_Steering_Knuckle`) replaces the rear wheel carrier.
-- The knuckle pivots about a vertical steering axis at the arm wheel-end point `(x_CAD = ±450 mm, y_CAD = -350 mm cos(α), z_CAD = 225 mm - 350 mm sin(α))`, where `α` is the respective suspension-arm angle.
+- The knuckle pivots about a vertical steering axis at the arm wheel-end point `(x_CAD = ±450 mm, y_CAD = +FrontWheelbasePosition * cos(α), z_CAD = AxleHeight - FrontWheelbasePosition * sin(α))`, where `α` is the respective suspension-arm angle.
 - The knuckle has an explicit vertical kingpin (`LeftKnuckleVerticalKingpin` / `RightKnuckleVerticalKingpin`, radius 10 mm, length 44 mm, along `Z_CAD`) that sits inside the 25 mm radius arm-boss bore and defines the vertical steering pivot; the knuckle and wheel rotate about this vertical axis.
 - Inboard steering arm length `SteeringKnuckleArmLength = 60 mm` with vertical drop `SteeringKnuckleArmDrop = 50 mm` (to keep the steering rod below the suspension arm and shock absorber).
 - `Left_Steering_Rod` / `Right_Steering_Rod` connect the shaft-end lever eyes to the knuckle arm eyes.
@@ -81,8 +83,8 @@ Main geometry preserved from the rear model:
 
 - **Main differential/tilt output:** `Left/RightSideGearAngle = ±LeanAngle`, `LeftArmAngle = +LeanAngle`, `RightArmAngle = -LeanAngle`; `theta_left + theta_right = 0`.
 - **Steering input:** `Parameters.SteeringAngle` drives `Steering_Input_Shaft`; positive = steer left.
-- **Inner inverter:** `SteeringPlanetAngle = -SteeringAngle`; `SteeringIdlerAngle = -SteeringPlanetAngle` about `+Y_CAD`; inner sun/steering output shafts: `LeftSteeringShaftAngle = +SteeringAngle / InnerDifferentialRatio`, `RightSteeringShaftAngle = -SteeringAngle / InnerDifferentialRatio` about `+X_CAD`; `SteeringThetaSum = 0`.
-- **Knuckles:** `LeftKnuckleSteerAngle = +LeftSteeringShaftAngle * LeftSteeringGain`; `RightKnuckleSteerAngle = -RightSteeringShaftAngle * RightSteeringGain`; both same sign about `+Z_CAD` (parallel steering provision; gains are separate for future Ackermann work).
+- **Inner inverter:** `SteeringPlanetAngle = -SteeringAngle`; `SteeringIdlerAngle = -SteeringPlanetAngle` about `+Y_CAD`; inner sun/steering output shafts for the flipped orientation: `LeftSteeringShaftAngle = +SteeringPlanetAngle / InnerDifferentialRatio`, `RightSteeringShaftAngle = -SteeringPlanetAngle / InnerDifferentialRatio` about `+X_CAD`; `SteeringThetaSum = 0`.
+- **Knuckles:** `LeftKnuckleSteerAngle = -LeftSteeringShaftAngle * LeftSteeringGain`; `RightKnuckleSteerAngle = +RightSteeringShaftAngle * RightSteeringGain`; both same sign about `+Z_CAD` (parallel steering provision; gains are separate for future Ackermann work).
 - **Suspension:** independent `Left/RightSuspensionArmAngle` through `Parameters`/`Configurations`; shock lengths and angles recomputed by expressions from mounts.
 - **Steering rods:** endpoint expressions in `Kinematic_Constraints` (`*SteeringRodStart*`, `*SteeringRodEnd*`, `*SteeringRodLength`).
 
@@ -98,7 +100,7 @@ Main geometry preserved from the rear model:
 | `SteeringBoreRadius` | 5 mm |
 | `SteeringShaftRadius` | 4 mm |
 | `SteeringShaftOutboardOffset` | 505 mm |
-| `SteeringInputShaftRearEndOffset` | 155 mm (rearward distance from differential centre to steering input shaft/wheel end) |
+| `SteeringInputShaftEndOffset` | 155 mm (forward distance from differential centre to steering input shaft/wheel end along `+Y_CAD`) |
 | `SteeringLeverRadius` | 60 mm |
 | `SteeringKnuckleArmLength` | 60 mm |
 | `SteeringKnuckleArmDrop` | 50 mm |
@@ -115,6 +117,7 @@ Main geometry preserved from the rear model:
 - Steering rod closure is approximate: rod length is expression-driven between actual endpoints; it changes slightly with steering/lean/suspension (about 1.7–2.2 mm over tested ±20° steering and ±15° lean).
 - The wheel-end steering pivot is a simplified vertical kingpin/spindle arrangement; detailed bearing/ball-joint geometry and bump-steer optimization are deferred.
 - The front track and wheel outboard offset were increased relative to the rear model for steered-wheel clearance; these are provisional packaging values.
+- Left/Right user-facing Labels, group labels and expression side names are swapped for the new orientation. FreeCAD's internal object `Name` identifiers are read-only through the API and may retain pre-flip tokens (for example the internal `Left_Lean_Arm` carries the `Right_Suspension_Arm` label); use the Labels as the authoritative side names.
 - No dynamic simulation, strength or manufacturing validation was performed.
 
 ## Related documentation

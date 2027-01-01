@@ -102,7 +102,7 @@ Use the coordinate system defined in AGENTS.md:
 - Y: transverse axis, positive toward the left side.
 - Z: vertical axis, positive upward.
 
-The vehicle coordinate system is the primary reference.
+The vehicle coordinate system is the primary reference for vehicle-level interpretation. The front suspension CAD model uses the rear-model local CAD frame (`+X_CAD` lateral right, `+Y_CAD` forward, `+Z_CAD` up) and is turned back-to-front relative to the initial rear-copied layout: front wheels are ahead at `+Y_CAD`, the frame upper beam is behind at `-Y_CAD`, and Left/Right component labels and expressions are swapped accordingly. See `specs/architecture/front-suspension-kinematics.md`.
 
 Use consistent local coordinate systems for rotating assemblies.
 
