@@ -33,6 +33,8 @@ Main geometry preserved from the rear model:
 - Shock absorbers between suspension arms and lean-control-arm distal clevises.
 - Rear derived parameters: `LeanAngle`, `LeftSuspensionArmAngle`, `RightSuspensionArmAngle`, `Shock*`, tire profile, etc.
 - `Configurations` presets still drive lean and suspension-arm angles through `Parameters` (`UsePreset`, `SelectedConfig`, or manual mode).
+- **Lean clarification:** in this rear-derived architecture the main differential counter-rotates the lean-control arms; the body-to-wheel lean relationship is structurally fixed at 1:1 and the wheels have no separate camber DOF. The `LeanAngle` presets represent chassis/body lean via opposite left/right arm deflection, not wheel camber. There is no independent `front_wheel_lean_ratio` parameter; see `specs/architecture/front-suspension-kinematics.md`.
+- **Independent longitudinal wheel position:** `Parameters.FrontWheelbasePosition` (default 350 mm) is independent of `Parameters.SuspensionArmLength` and drives the arm beam/wheel-end boss, knuckle, wheel placements and steering rod endpoints.
 
 ## Front-specific additions
 
@@ -86,6 +88,7 @@ Main geometry preserved from the rear model:
 
 | Parameter | Provisional default |
 |---|---:|
+| `FrontWheelbasePosition` | 350 mm (independent longitudinal pivot-to-wheel centre distance) |
 | `SteeringAngle` | 0° |
 | `MaxSteeringAngle` | 25° |
 | `InnerDifferentialRatio` | 1.0 |
@@ -115,6 +118,7 @@ Main geometry preserved from the rear model:
 ## Related documentation
 
 - Specification: `specs/tasks/005-front_suspension_kinematic_architecture.md`.
+- Architecture decisions: `specs/architecture/front-suspension-kinematics.md`.
 - Report: `reports/engineering/FRONT_SUSPENSION_ENGINEERING_REPORT.md`.
 - Screenshots: `screenshots/005-front-suspension/`.
 - Base model: `src/suspension/rear/TILTO_Rear_Suspension.FCStd`.

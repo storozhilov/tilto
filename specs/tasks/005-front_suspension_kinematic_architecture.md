@@ -189,6 +189,8 @@ The left and right sides must behave symmetrically in the vehicle coordinate sys
 
 Pay particular attention to the relationship between local shaft rotation directions and actual physical wheel inclination.
 
+**Accepted architecture update:** The rear-derived front suspension architecture has equal main differential side gears, opposite lean-control arms, and shocks acting on independent suspension arms. In this architecture the body-to-wheel lean relationship is structurally fixed at 1:1; the wheels do not have a separate camber/lean DOF and no configurable `front_wheel_lean_ratio` parameter is implemented. Changing the ratio would require a different mechanical linkage or an additional actuator. See `specs/architecture/front-suspension-kinematics.md`. The `LeanAngle` presets represent chassis/body lean through opposite left/right arm deflection, not wheel camber.
+
 ### 5.3. Steering
 
 Steering input must propagate through:
@@ -281,7 +283,7 @@ At minimum:
 
 ```text
 lean_angle
-front_wheel_lean_ratio
+front_wheel_lean_ratio        (not applicable — fixed 1:1 by accepted architecture; see specs/architecture/front-suspension-kinematics.md)
 steering_angle
 left_suspension_travel
 right_suspension_travel
@@ -290,7 +292,7 @@ tilt_sun_gear_ratio
 steering_sun_gear_ratio
 
 front_track_width
-front_wheelbase_position
+front_wheelbase_position      (implemented as Parameters.FrontWheelbasePosition)
 ```
 
 Use provisional values where necessary.

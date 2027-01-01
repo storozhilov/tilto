@@ -41,7 +41,9 @@ The steering output shafts are nested coaxially inside hollow main tilt output c
   - Each also has a central spindle radius 10 mm through the arm-boss bore, inboard steering arm length 60 mm with 50 mm downward drop, steering eye, axle stub radius 20 mm to the wheel hub, and flange radius 38 mm.
 - **Wheels**: rim and tire placements now include knuckle steering rotation about `+Z_CAD` and follow suspension arm travel.
 - **Provisional front packaging**:
+  - `FrontWheelbasePosition = 350 mm` is an independent longitudinal pivot-to-wheel-centre parameter, separate from `SuspensionArmLength`. It drives the arm beam length/end boss, steering knuckle placement, wheel placement and steering-rod endpoints. A verification change to 400 mm moved the arm beam, arm end boss, knuckles, wheels and rod endpoints consistently without editing arm angles.
   - `WheelCarrierLateralOffset = 255 mm`, `WheelXOffset = 705 mm`, `TrackWidth = 1410 mm` (increased from rear 150/600/1200 mm) to keep the steered tire envelope clear of the rear-derived shock absorbers over ±25° steering.
+- **Lean relationship clarification**: the rear-derived architecture fixes the body-to-wheel lean relationship at 1:1 through equal main-differential side gears, counter-rotating lean-control arms and shocks acting on independent suspension arms. Wheels have no separate camber DOF; `LeanAngle` presets represent chassis/body lean by opposite arm deflection, not wheel camber. No `front_wheel_lean_ratio` parameter is implemented; see `specs/architecture/front-suspension-kinematics.md`.
 - **Groups**: added `Steering_Mechanism`; new left/right steering components added to `Left_Assembly` / `Right_Assembly`.
 
 ## Engineering Decisions
@@ -149,11 +151,12 @@ Updated actual FreeCAD screenshots in `screenshots/005-front-suspension/`:
 - Final steering pivot geometry, Ackermann geometry, steering arm lengths and bump-steer compensation.
 - Final front track width and wheel outboard offset (current values are provisional for clearance).
 - Required steering and lean travel limits and mechanical stops.
-- Whether front lean relationship should track rear lean exactly or use a separate ratio.
+- Front body-to-wheel lean ratio is fixed at 1:1 by the current rear-derived architecture; revisiting it would require an architecture change or separate actuator.
 
 ## References
 
 - `specs/tasks/005-front_suspension_kinematic_architecture.md`
+- `specs/architecture/front-suspension-kinematics.md`
 - `AGENTS.md`
 - `src/suspension/rear/TILTO_Rear_Suspension.FCStd`
 - `src/suspension/rear/README.md`
