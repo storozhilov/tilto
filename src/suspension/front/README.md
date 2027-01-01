@@ -41,7 +41,7 @@ Main geometry preserved from the rear model:
 - `Configurations` presets still drive lean and suspension-arm angles through `Parameters` (`UsePreset`, `SelectedConfig`, or manual mode).
 - **Lean clarification:** in this rear-derived architecture the main differential counter-rotates the lean-control arms; the body-to-wheel lean relationship is structurally fixed at 1:1 and the wheels have no separate camber DOF. The `LeanAngle` presets represent chassis/body lean via opposite left/right arm deflection, not wheel camber. There is no independent `front_wheel_lean_ratio` parameter; see `specs/architecture/front-suspension-kinematics.md`.
 - **Independent longitudinal wheel position:** `Parameters.FrontWheelbasePosition` (default 350 mm) is independent of `Parameters.SuspensionArmLength` and drives the arm beam/wheel-end boss, knuckle, wheel placements and steering rod endpoints.
-- **Differential cluster tilt / steering column:** the differential housing, carrier, main pinions, driven/idler inner steering pinions and steering input shaft are grouped under `Differential_Cluster_Tilt` and rotated about the lean-arm lateral `X_CAD` axle through the differential centre by `DifferentialAssemblyRotationAngle = SteeringColumnAngle` (25°), i.e. reduced by 130° about the axle from the previous 155° arrangement. The differential centre and lateral outputs remain on the lean-arm axle while the steering column is inclined ~25° above horizontal along `+Y_CAD`. The output side gears and steering output shafts/rods remain aligned with the lean arms and steering knuckles.
+- **Differential cluster tilt / steering column:** the differential housing, carrier, main pinions, driven/idler inner steering pinions and steering input shaft are grouped under `Differential_Cluster_Tilt` and rotated about the lean-arm lateral `X_CAD` axle through the differential centre by `DifferentialAssemblyRotationAngle = SteeringColumnAngle` (25°), i.e. reduced by 130° about the axle from the previous 155° arrangement. The differential centre and lateral outputs remain on the lean-arm axle while the steering column is inclined ~25° above horizontal **backward/up toward the driver**, with the steering wheel centre at global `(0, +889.97, 640) mm` neutral. The output side gears and steering output shafts/rods remain aligned with the lean arms and steering knuckles.
 - **Steering wheel/column hierarchy:** `Steering_InputWheel` and `Steering_InputWheelHub` are PartDesign features inside the `Steering_Input_Shaft` body (underscore name), which is a child of `Differential_Cluster_Tilt`; they therefore inherit both the steering input rotation and the 25° cluster tilt. Their raw feature placements are in the untilted body-local frame (`Steering_InputWheel.Placement.Base.y = -SteeringInputShaftEndOffset = -981.97 mm`), while the evaluated global neutral placement is `(0, +889.97, 640) mm` and the torus/shaft axis maps to `(0, cos25°, sin25°)`. This is verified by `getGlobalPlacement()` and is not a separate world-vertical placement.
 - **Steering column length and wheel height:** `SteeringInputShaftEndOffset` is derived from `FrameLowestPointZ (40 mm)`, `SteeringWheelHeightAboveFrameLowest (600 mm)`, `AxleHeight (225 mm)` and `SteeringColumnAngle (25°)`: `(40 + 600 - 225) / sin(25°) = 981.97 mm`. The steering wheel centre is therefore at `(0, +889.97, 640) mm` neutral: 600 mm above the frame lowest point, inclined 25° above horizontal.
 - **Steering wheel size:** `SteeringWheelDiameter = 360 mm`, `SteeringWheelRimTubeRadius = 20 mm` (40 mm rim tube diameter); the steering wheel torus outer radius is 180 mm and inner radius is 140 mm.
@@ -53,8 +53,8 @@ Main geometry preserved from the rear model:
 
 - Scaled bevel gears located in the free central cavity inside the main differential cavity (main gear inner clearance starts at 27 mm).
 - Inner side gears: `x_CAD = ±9..±15 mm`, pitch radii `InnerGearInnerRadius = 9 mm` to `InnerGearOuterRadius = 15 mm`, with hubs to `±19 mm`.
-- Driven inner pinion: at `y_CAD = +9..+19 mm` (ahead), axis `Y_CAD`, connected to the steering input shaft/wheel extending toward `+Y_CAD`.
-- Idler inner pinion: at `y_CAD = -9..-19 mm` (behind), rotating on a fixed carrier stub added to `Differential_Carrier`. A bore in the idler clears the fixed stub.
+- Driven inner pinion: at `y_CAD = +9..+19 mm` on the steering-column side, axis `Y_CAD`, connected to the steering input shaft/wheel extending along the column.
+- Idler inner pinion: at `y_CAD = -9..-19 mm` on the opposite side, rotating on a fixed carrier stub added to `Differential_Carrier`. A bore in the idler clears the fixed stub.
 - Inner sun hubs are attached to coaxial steering output shafts of radius `SteeringShaftRadius = 4 mm`.
 
 ### Nested shafts
@@ -64,7 +64,7 @@ Main geometry preserved from the rear model:
   - `Left_Pivot_Shaft` / `Right_Pivot_Shaft`,
   - `Left_Lean_Control_Arm` / `Right_Lean_Control_Arm` hubs.
 - Steering output shafts run inside those bores from the inner sun gears `x_CAD = ±19 mm` to outboard ends `x_CAD = ±SteeringShaftOutboardOffset`, where `SteeringShaftOutboardOffset = PivotXOffset + LeanArmHubOutboardReach + 10 mm = ±375.79 mm`. Steering-rod lever eyes move inward accordingly, putting the steering rods closer to the vehicle longitudinal centreline and giving a neutral rod length of **350.3 mm**. The lean-control arm hubs and main pivot/lean shafts were lengthened by the same 34 mm: hub length `LeanArmHubLength = InboardReach (45) + OutboardReach (79) = 124 mm`, pivot shaft length `DiffShaftLength = 308.79 mm`, so the hub outer face (`Face2` region) is coplanar with the lean-arm plate outer face (`Face13` plane) at `x_CAD = ±(PivotXOffset + OutboardReach) = ±365.79 mm`; the merged planar outer face spans the hub and plate.
-- The main differential housing received a clearance hole for the steering input shaft along `+Y_CAD` (forward).
+- The main differential housing received a clearance hole for the steering input shaft along `+Y_CAD`.
 - The steering input shaft is independent of the main differential output/tilt path.
 
 ### Steering shaft knuckles and steering rods
@@ -120,7 +120,7 @@ Main geometry preserved from the rear model:
 | `LeanArmHubOutboardReach` | 79 mm derived (`ShockLateralOffset + LeanArmPlateThickness/2`) |
 | `LeanArmHubLength` | 124 mm derived (`InboardReach + OutboardReach`) |
 | `DiffShaftLength` | 308.79 mm derived (pivot shaft to hub outer face) |
-| `SteeringInputShaftEndOffset` | 981.97 mm derived (forward/column distance from differential centre to steering wheel centre; from height/angle formula) |
+| `SteeringInputShaftEndOffset` | 981.97 mm derived (column/axial distance from differential centre to steering wheel centre; from height/angle formula) |
 | `SteeringColumnAngle` | 25° (steering column inclination above horizontal) |
 | `SteeringWheelHeightAboveFrameLowest` | 600 mm |
 | `FrameLowestPointZ` | 40 mm |
