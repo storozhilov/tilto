@@ -44,13 +44,13 @@ The front module is oriented **back-to-front** relative to the initial rear-copi
 - **Provisional front packaging**:
   - `FrontWheelbasePosition = 350 mm` is an independent longitudinal pivot-to-wheel-centre parameter, separate from `SuspensionArmLength`. It drives the arm beam length/end boss, steering knuckle placement, wheel placement and steering-rod endpoints. A verification change to 400 mm moved the arm beam, arm end boss, knuckles, wheels and rod endpoints consistently without editing arm angles.
   - `WheelCarrierLateralOffset = 255 mm`, `WheelXOffset = 705 mm`, `TrackWidth = 1410 mm` (increased from rear 150/600/1200 mm) to keep the steered tire envelope clear of the rear-derived shock absorbers over ±25° steering.
-- **Lean arm plate orientation**: lean-control arm side plates are vertical in neutral. `ShockUpperMountY` was changed from 50 mm to `0 mm` and `ShockUpperMountZ` from 80 mm to `94.34 mm` (`sqrt(50^2 + 80^2)`), preserving the original 94.34 mm radial mount distance and 112.34 mm plate length while setting `LeanArmPlateAngle = 90 deg`. Recompute succeeds with no invalid objects, and interference checks at presets A-G show no new unintended intersections. Shock lengths change as a consequence: neutral 260.8 mm (was 305.9 mm); presets B/C/D/E remain within 250-350 mm, while the left-bump preset F reaches 241.5 mm, below the provisional 250 mm minimum - shock stroke/mount geometry should be revisited if bump travel is required.
+- **Lean arm plate orientation, length and upper shock mount**: lean-control arm side plates are vertical in neutral. `ShockUpperMountY = 0 mm` and `ShockUpperMountZ = 150 mm` (moved up 55.66 mm from 94.34 mm), giving `LeanArmPlateAngle = 90 deg`. The free `LeanArmDistalExtension` parameter was removed; plate length is derived as `sqrt(ShockUpperMountY^2 + ShockUpperMountZ^2) + ShockEyeOuterRadius + 3 mm = 168 mm` (retaining fork material above the 15 mm-radius upper eye). Recompute succeeds with no invalid objects, and interference checks at presets A-G show no new unintended intersections. Shock lengths increase automatically with the raised upper mount: neutral 281.8 mm (was 260.8 mm); all presets A-G remain within the provisional 250-350 mm range (minimum 252.9 mm at left-bump preset F, maximum 308.4 mm at right-bump preset G).
 - **Single lean-arm plate with mount-end fork**: removed the two full-length `SidePlate` features and replaced them with a single vertical plate (`LeanArmPlateThickness = 38 mm`, `LeanArmPlateRootClearance = 10 mm`, width `LeanArmPlateWidth = 26 mm`) and a fork slot (`LeanArmForkSlotWidth = 22 mm`) at the shock absorber mount end. The slot leaves two 8 mm fork cheeks around the shock upper eye; the upper eye is mounted to the fork using the `UpperMountPin` (radius 6 mm, length `LeanArmPlateThickness + 12 mm`) through the fork ear holes. The slot extends down to `ShockUpperMountZ - (ShockEyeOuterRadius + 10 mm)` to clear the shock rod through the full motion envelope. A final steering-shaft clearance bore (`SteeringBoreRadius = 5 mm`) is cut through the plate root/hub. Interference checks passed at presets A-G and the animation/road-irregularity combined configurations.
 - **Steering input end parameter, column tilt and wheel size**:
   - `Parameters.SteeringColumnAngle = 25°` (inclination above horizontal plane).
   - `Parameters.DifferentialAssemblyRotationAngle = SteeringColumnAngle = 25°`; this is a 130° backward rotation about the lean-arm lateral `X_CAD` axle from the previous 155° arrangement. `Differential_Cluster_Tilt` parent rotates `Differential_Housing`, `Differential_Carrier`, `Diff_Pinion_Top/Bottom`, `Steering_Input_Shaft` and `Steering_Idler_Pinion` about the axle through the differential centre `(0,0,225)`. Side gears, steering output shafts, steering rods and wheel kinematics stay aligned with the lean arms.
   - `Parameters.SteeringInputShaftEndOffset` (renamed from `SteeringInputShaftRearEndOffset` after the orientation flip) is derived: `(FrameLowestPointZ + SteeringWheelHeightAboveFrameLowest - AxleHeight) / sin(SteeringColumnAngle) = (40 + 600 - 225) / sin(25°) = 981.97 mm`. Steering wheel centre is at `(0, +889.97, 640) mm` neutral; height above the frame lowest point (`FrameLowestPointZ = 40 mm`) is 600 mm. It drives the steering input shaft length, wheel placement and hub placement.
-  - `Parameters.SteeringWheelDiameter = 360 mm`, `SteeringWheelRimTubeRadius = 4 mm`; steering wheel torus outer diameter is 360 mm (outer radius 180 mm).
+  - `Parameters.SteeringWheelDiameter = 360 mm`, `SteeringWheelRimTubeRadius = 20 mm` (40 mm rim tube diameter); steering wheel torus outer diameter is 360 mm (outer radius 180 mm, inner radius 140 mm).
   - The previously added frame clearance cuts (`Frame_SteeringColumnClearance`, `Frame_PinionClearance`) were removed; with the 25° cluster rotation the tilted differential/steering assembly clears the unmodified frame. Presets A-G show no new intersections.
 - **Lean relationship clarification**: the rear-derived architecture fixes the body-to-wheel lean relationship at 1:1 through equal main-differential side gears, counter-rotating lean-control arms and shocks acting on independent suspension arms. Wheels have no separate camber DOF; `LeanAngle` presets represent chassis/body lean by opposite arm deflection, not wheel camber. No `front_wheel_lean_ratio` parameter is implemented; see `specs/architecture/front-suspension-kinematics.md`.
 - **Groups**: added `Steering_Mechanism`; new left/right steering components added to `Left_Assembly` / `Right_Assembly`.
@@ -99,16 +99,16 @@ Using `Configurations.UsePreset = False` manual angles (or preserved presets) an
 
 | Configuration | Tilt L/R (°) | Susp arm L/R (°) | Steering shaft L/R (°) | Knuckle L/R (°) | Rod L/R (mm) | Shock L (mm) |
 |---|---:|---:|---:|---:|---:|---:|
-| Neutral | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 368.5 / 368.5 | 260.8 |
-| Lean +15° | +15 / -15 | +12 / -12 | 0 / 0 | 0 / 0 | 366.6 / 370.5 | 256.1 |
-| Lean -15° | -15 / +15 | -12 / +12 | 0 / 0 | 0 / 0 | 370.5 / 366.6 | 265.5 |
-| Lean +30° | +30 / -30 | +24 / -24 | 0 / 0 | 0 / 0 | 364.7 / 372.4 | 251.2 |
-| Lean -30° | -30 / +30 | -24 / +24 | 0 / 0 | 0 / 0 | 372.4 / 364.7 | 270.1 |
-| Steer +20° | 0 / 0 | 0 / 0 | -20 / +20 | +20 / +20 | 367.4 / 367.4 | 260.8 |
-| Steer -20° | 0 / 0 | 0 / 0 | +20 / -20 | -20 / -20 | 367.4 / 367.4 | 260.8 |
-| Steer +25° | 0 / 0 | 0 / 0 | -25 / +25 | +25 / +25 | 366.7 / 366.7 | 260.8 |
-| Combined (+20° steer, +15° lean, +12/-12° susp) | +15 / -15 | +12 / -12 | -20 / +20 | +20 / +20 | 366.1 / 368.6 | 256.1 |
-| Left bump | 0 / 0 | -12 / 0 | 0 / 0 | 0 / 0 | 370.5 / 368.5 | 241.5 |
+| Neutral | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 368.5 / 368.5 | 281.8 |
+| Lean +15° | +15 / -15 | +12 / -12 | 0 / 0 | 0 / 0 | 366.6 / 370.5 | 274.7 |
+| Lean -15° | -15 / +15 | -12 / +12 | 0 / 0 | 0 / 0 | 370.5 / 366.6 | 288.7 |
+| Lean +30° | +30 / -30 | +24 / -24 | 0 / 0 | 0 / 0 | 364.7 / 372.4 | 267.6 |
+| Lean -30° | -30 / +30 | -24 / +24 | 0 / 0 | 0 / 0 | 372.4 / 364.7 | 295.4 |
+| Steer +20° | 0 / 0 | 0 / 0 | -20 / +20 | +20 / +20 | 367.4 / 367.4 | 281.8 |
+| Steer -20° | 0 / 0 | 0 / 0 | +20 / -20 | -20 / -20 | 367.4 / 367.4 | 281.8 |
+| Steer +25° | 0 / 0 | 0 / 0 | -25 / +25 | +25 / +25 | 366.7 / 366.7 | 281.8 |
+| Combined (+20° steer, +15° lean, +12/-12° susp) | +15 / -15 | +12 / -12 | -20 / +20 | +20 / +20 | 366.1 / 368.6 | 274.7 |
+| Left bump | 0 / 0 | -12 / 0 | 0 / 0 | 0 / 0 | 370.5 / 368.5 | 252.9 |
 
 Checks:
 

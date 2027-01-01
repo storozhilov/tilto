@@ -33,7 +33,7 @@ Main geometry preserved from the rear model:
 - Left/right pivot shafts and lean-control arms at `x_CAD = ±450 mm`, driven by main side gears with `theta_left + theta_right = 0`.
 - Independent left/right suspension arms at `x_CAD = ±450 mm`, extending forward to wheel end at `y_CAD = +FrontWheelbasePosition (+350 mm neutral)`.
 - Shock absorbers between suspension arms and lean-control-arm distal clevises.
-- Lean-control arm side plates are vertical in the neutral position: `ShockUpperMountY = 0 mm`, `ShockUpperMountZ = 94.34 mm` (preserving the original 94.34 mm radial mount distance), giving `LeanArmPlateAngle = 90 deg` and preserved `LeanArmPlateLength = 112.34 mm`. Shock absorber lengths change accordingly (neutral 260.8 mm).
+- Lean-control arm side plates are vertical in the neutral position: `ShockUpperMountY = 0 mm`, `ShockUpperMountZ = 150 mm` (moved up 55.66 mm from 94.34 mm), giving `LeanArmPlateAngle = 90 deg`. The separate `LeanArmDistalExtension` parameter was removed; plate length is derived as `sqrt(ShockUpperMountY^2 + ShockUpperMountZ^2) + ShockEyeOuterRadius + 3 mm` = `168 mm`, retaining 3 mm of fork material above the 15 mm-radius shock eye while staying vertical at neutral. Shock absorbers lengthen automatically with the higher upper mount: neutral 281.8 mm (was 260.8 mm); all presets remain within 250-350 mm (252.9-308.4 mm).
 - The previous two parallel lean-arm plates were replaced by a single main plate (`LeanArmPlateThickness = 38 mm`, `LeanArmPlateRootClearance = 10 mm`) with an integrated fork/clevis at the shock absorber mount end: `LeanArmForkSlotWidth = 22 mm`, producing two 8 mm fork cheeks around a slot from `z = ShockUpperMountZ - (ShockEyeOuterRadius + 10 mm)`. The shock absorber upper eye sits in the slot and is mounted through the fork cheeks with a pin (`UpperMountPin`, radius `ShockMountPinRadius = 6 mm`, length `LeanArmPlateThickness + 12 mm`) and matching ear hole.
 - Rear derived parameters: `LeanAngle`, `LeftSuspensionArmAngle`, `RightSuspensionArmAngle`, `Shock*`, tire profile, etc.
 - `Configurations` presets still drive lean and suspension-arm angles through `Parameters` (`UsePreset`, `SelectedConfig`, or manual mode).
@@ -41,7 +41,7 @@ Main geometry preserved from the rear model:
 - **Independent longitudinal wheel position:** `Parameters.FrontWheelbasePosition` (default 350 mm) is independent of `Parameters.SuspensionArmLength` and drives the arm beam/wheel-end boss, knuckle, wheel placements and steering rod endpoints.
 - **Differential cluster tilt / steering column:** the differential housing, carrier, main pinions, driven/idler inner steering pinions and steering input shaft are grouped under `Differential_Cluster_Tilt` and rotated about the lean-arm lateral `X_CAD` axle through the differential centre by `DifferentialAssemblyRotationAngle = SteeringColumnAngle` (25°), i.e. reduced by 130° about the axle from the previous 155° arrangement. The differential centre and lateral outputs remain on the lean-arm axle while the steering column is inclined ~25° above horizontal along `+Y_CAD`. The output side gears and steering output shafts/rods remain aligned with the lean arms and steering knuckles.
 - **Steering column length and wheel height:** `SteeringInputShaftEndOffset` is derived from `FrameLowestPointZ (40 mm)`, `SteeringWheelHeightAboveFrameLowest (600 mm)`, `AxleHeight (225 mm)` and `SteeringColumnAngle (25°)`: `(40 + 600 - 225) / sin(25°) = 981.97 mm`. The steering wheel centre is therefore at `(0, +889.97, 640) mm` neutral: 600 mm above the frame lowest point, inclined 25° above horizontal.
-- **Steering wheel size:** `SteeringWheelDiameter = 360 mm`, `SteeringWheelRimTubeRadius = 4 mm`; the steering wheel torus outer radius is 180 mm.
+- **Steering wheel size:** `SteeringWheelDiameter = 360 mm`, `SteeringWheelRimTubeRadius = 20 mm` (40 mm rim tube diameter); the steering wheel torus outer radius is 180 mm and inner radius is 140 mm.
 - **Frame:** no frame clearance cut-outs are required or included in the current arrangement (`Frame_SteeringColumnClearance` and `Frame_PinionClearance` were removed). The tilted differential/steering assembly clears the original frame geometry at all validated presets.
 
 ## Front-specific additions
@@ -109,7 +109,7 @@ Main geometry preserved from the rear model:
 | `SteeringWheelHeightAboveFrameLowest` | 600 mm |
 | `FrameLowestPointZ` | 40 mm |
 | `SteeringWheelDiameter` | 360 mm |
-| `SteeringWheelRimTubeRadius` | 4 mm |
+| `SteeringWheelRimTubeRadius` | 20 mm (40 mm rim tube diameter) |
 | `DifferentialAssemblyRotationAngle` | 25° derived (`= SteeringColumnAngle`, about lean-arm X axle; reduced by 130° from previous 155°) |
 | `SteeringLeverRadius` | 60 mm |
 | `SteeringKnuckleArmLength` | 60 mm |
