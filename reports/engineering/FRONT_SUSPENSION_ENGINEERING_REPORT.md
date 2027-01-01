@@ -125,7 +125,7 @@ Results:
 
 ### Screenshots
 
-Updated actual FreeCAD screenshots in `screenshots/005-front-suspension/`:
+Updated actual FreeCAD screenshots in `media/005-front-suspension/`:
 
 - `neutral-position.png` — neutral preset
 - `lean-positive.png` — preset B (+15° lean, +12/-12° suspension arms)
@@ -134,6 +134,8 @@ Updated actual FreeCAD screenshots in `screenshots/005-front-suspension/`:
 - `steering-right.png` — -20° steering, neutral lean/suspension
 - `combined-motion.png` — +20° steering with +15° lean preset
 - `nested-shafts-detail.png` — isolated main differential outputs with nested steering input shaft, idler, inner sun gears and steering output shafts with end levers (housing/frame/suspension hidden)
+
+Animation: `media/005-front-suspension/front-suspension-animation.mp4` (21.5 s, 20 fps, 800×600) demonstrates neutral, lean ±18°, steering ±25°, combined lean + steering, independent left/right road-irregularity travel, and return to neutral.
 
 ## Known Limitations
 

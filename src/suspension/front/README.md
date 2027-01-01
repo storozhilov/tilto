@@ -120,5 +120,5 @@ Main geometry preserved from the rear model:
 - Specification: `specs/tasks/005-front_suspension_kinematic_architecture.md`.
 - Architecture decisions: `specs/architecture/front-suspension-kinematics.md`.
 - Report: `reports/engineering/FRONT_SUSPENSION_ENGINEERING_REPORT.md`.
-- Screenshots: `screenshots/005-front-suspension/`.
+- Screenshots and animation: `media/005-front-suspension/`, including `front-suspension-animation.mp4`.
 - Base model: `src/suspension/rear/TILTO_Rear_Suspension.FCStd`.

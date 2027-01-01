@@ -106,7 +106,7 @@ No physical tire contact-patch solver or ground-contact mechanics model was impl
 
 ## 5. Screenshots
 
-Current screenshots are in `screenshots/001-rear-suspension/`:
+Current screenshots are in `media/001-rear-suspension/`:
 
 - `01_neutral.png` — neutral assembly
 - `02_positive_lean_control_15.png` — positive lean-control 15°

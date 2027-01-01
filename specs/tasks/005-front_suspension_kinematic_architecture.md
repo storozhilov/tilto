@@ -390,7 +390,7 @@ specs/
     tasks/
         002-front-suspension-kinematics.md
 
-screenshots/
+media/
     002-front-suspension/
         neutral-position.png
         lean-positive.png
