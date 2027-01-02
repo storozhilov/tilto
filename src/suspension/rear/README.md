@@ -134,7 +134,7 @@ Legacy steering parameter/constraint names remain in the document because intern
 
 ## Related documentation
 
-- Task specification: `specs/tasks/007-rear_suspension_kinematic_refactoring.md`; follow-up ring bevel pinion spec: `specs/tasks/007-rear_suspension_kinematic_refactoring.01.md`.
+- Task specification: `specs/tasks/007-rear_suspension_kinematic_refactoring.md`.
 - Architecture: `specs/architecture/rear-suspension-kinematics.md`.
 - Report: `reports/engineering/REAR_SUSPENSION_ENGINEERING_REPORT.md`.
 - Media: `media/007-rear-suspension/` (2×2 mosaic animation and stills).

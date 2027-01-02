@@ -162,7 +162,7 @@ The refactored model recomputes without errors, presets A–G show no new drivet
 
 ## References
 
-- Task specification: `specs/tasks/007-rear_suspension_kinematic_refactoring.md`; follow-up ring bevel pinion spec: `specs/tasks/007-rear_suspension_kinematic_refactoring.01.md`
+- Task specification: `specs/tasks/007-rear_suspension_kinematic_refactoring.md`
 - Rear README: `src/suspension/rear/README.md`
 - Rear architecture: `specs/architecture/rear-suspension-kinematics.md`
 - Front base model: `src/suspension/front/FrontSuspension.FCStd`
