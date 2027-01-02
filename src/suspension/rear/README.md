@@ -8,11 +8,11 @@ This subsystem contains the refactored parametric FreeCAD kinematic model of the
 - Main differential-based lean-control mechanism driving the lean-control arms (`theta_left + theta_right = 0`).
 - Independent left/right suspension arms with fixed wheel axles and no steering knuckles or arm forks.
 - Telescopic reversed (upside-down) shock absorbers between the suspension arms and lean-control arms.
-- Internal motor-driven open differential with input gear, carrier, bevel pinions and side gears.
+- Internal motor-driven open differential with input gear, carrier, ring bevel pinion (hollow truncated cone), bevel pinions and side gears.
 - Coaxial drive shafts, drive pulleys, driven wheel-hub pulleys and belt drives rotating the rear wheels.
 - Motorcycle-profile rims and tires.
 
-The model is an expression-driven kinematic/geometry assembly. Gear teeth are represented by simplified cones/rings and tooth contact is not solved; the model is not a dynamic multibody or belt-tension simulation.
+The model is an expression-driven kinematic/geometry assembly. Gear teeth are intentionally not modeled at this stage: the ring bevel pinion is represented as a hollow truncated cone, and the input pinion/side gears are simplified cones/hubs. Tooth contact/backlash/final-drive ratio are not solved; the model is not a dynamic multibody or belt-tension simulation.
 
 ## Files
 
@@ -52,10 +52,14 @@ The model is an expression-driven kinematic/geometry assembly. Gear teeth are re
 
 - The previous internal steering “rotation inverter” is removed. The outer tilt-control differential remains as the lean-control mechanism; inside it is now a motor-driven open bevel differential:
   - `Drive_Diff_Carrier` (App::Part) is centred at `(0, 0, AxleHeight)` and rotates about `X_CAD` by `DriveCarrierAngle`;
-  - `Drive_Diff_CarrierBody` contains `CarrierRingGear` (outer radius `DriveCarrierRingOuterRadius = 24 mm`, bore `DriveCarrierRingInnerRadius = 21.5 mm`, width `DriveCarrierRingWidth = 6 mm`) and two carrier arms along ±Y (`CarrierArm_PosY`, `CarrierArm_NegY`) supporting the pinions;
+  - `Drive_Diff_CarrierBody` contains `CarrierRingGear` (outer radius `DriveCarrierRingOuterRadius = 24 mm`, bore `DriveCarrierRingInnerRadius = 21.5 mm`, width `DriveCarrierRingWidth = 6 mm`, centred at differential origin, `x = −3..+3 mm`) and two carrier arms along ±Y (`CarrierArm_PosY`, `CarrierArm_NegY`) supporting the pinions;
+  - the **ring bevel pinion** is added to the left side of the carrier ring/bore as a hollow truncated cone `RingBevelPinion` with axis `X_CAD`: axial width `DriveRingBevelPinionWidth = 8 mm`, spanning `x = −11..−3 mm`. The cone is flipped to widen away from the carrier ring: top/mounting base at `x = −3 mm` has outer radius `DriveRingBevelPinionTopRadius = 24 mm` (Ø48 mm, exactly equal to the carrier ring/bore outer diameter), secured to the carrier ring left face; bottom/free end at `x = −11 mm` has outer radius `DriveRingBevelPinionBottomRadius = 240/7 ≈ 34.286 mm` (Ø68.571 mm). The cone outer slope is `dr/dx = 9/7` (radius increases leftward);
+  - `RingBevelPinionBore` is a coaxial subtraction of radius `DriveCarrierRingInnerRadius = 21.5 mm`, exactly continuous with `CarrierRingBore` (hole diameter 43 mm equal to the carrier bore inner diameter); the cone wall runs from radius 21.5 to 24 mm at the carrier-ring mounting/top face (2.5 mm wall) and from 21.5 to 34.286 mm at the free/bottom end (12.786 mm wall);
+  - the ring cone is tilted at `atan(9/7) ≈ 52.13°` to the X axis. The input bevel pinion (`Drive_Input_Pinion`) is given slope `dr/dy = 7/9` (selection of its small-end radius `DriveInputPinionInnerRadius = 34/9 ≈ 3.778 mm`; outer radius 10 mm and y span 25..33 mm unchanged), so the two perpendicular-axis cones have tangent half-angles summing to 90° and share a common straight generator. The slanted surfaces touch along the straight line from differential-local `(x, y, z) = (−10, 33, 0)` to `(−34/9 ≈ −3.778, 25, 0)` mm: the ring radius there is 33→25 mm and the pinion radius is 10→3.778 mm, matching |x| exactly. The contact has zero solid overlap volume (OCC minimum distance ≈2×10⁻¹¹ mm) — an exact straight-line tangency, not a tooth mesh;
   - two bevel pinion bodies `Drive_Diff_Pinion_Front` / `Drive_Diff_Pinion_Back` (internal object names `Steering_Input_Shaft` / `Steering_Idler_Pinion` retained; cone/hub geometry unchanged from the front inner gearset) are children of `Drive_Diff_Carrier` at ±Y and spin about their own Y axes by `DrivePinionSpinAngle`;
   - the side gears are the inner sun cones/hubs of `Right_Drive_Shaft` / `Left_Drive_Shaft` (internal names `Left_Inner_Steering_Shaft` / `Right_Inner_Steering_Shaft`) on ±X, connected to the coaxial drive shafts.
-- Motor input: `Drive_Input_Gear` is a horizontal App::Part on `+Y` at differential centre height, rotating about `Y_CAD` by `DriveInputAngle`. It contains `Drive_Input_GearBody` with horizontal input shaft radius 4 mm along +Y and a simplified bevel/taper input pinion at `y = DriveInputPinionInnerY .. + DriveInputPinionLength` (`25..33 mm`), radii 4..10 mm, plus a timing lug. The shaft passes through the former steering-shaft clearance hole in the differential housing (radius 8 mm).
+- Motor input: `Drive_Input_Gear` is a horizontal App::Part on `+Y` at differential centre height, rotating about `Y_CAD` by `DriveInputAngle`. It contains `Drive_Input_GearBody` with horizontal input shaft radius 4 mm along +Y and a simplified bevel/taper input pinion at `y = DriveInputPinionInnerY .. + DriveInputPinionLength` (`25..33 mm`), radii `34/9 ≈ 3.778..10 mm`. The input pinion no longer has a lug; the timing lug (internal object `Drive_Input_PinionLug`, labelled `Drive_Input_ShaftLug`) is moved onto the input shaft at `y = 35..40 mm`, `x = 3..7 mm`, `z = −2..+2 mm`. The shaft passes through the former steering-shaft clearance hole in the differential housing (radius 8 mm).
+- Outer differential clearance and crosspin space: `DiffGearInnerRadius` is increased from `27 mm` to `39 mm` (outer radius remains 45 mm, so the outer bevel cone radial width / face width `DiffGearFaceWidth = DiffGearOuterRadius − DiffGearInnerRadius = 6 mm`) to provide radial space for the 34.286 mm ring bottom radius (4.714 mm radial clearance). The upper/lower carrier crosspin stubs `CarrierCrossPin` / `CarrierCrossPinBottom` now start at local `z = ±38.286 mm` (`DriveRingBevelPinionBottomRadius + DriveRingBevelPinionRadialClearance = 34.286 + 4 mm`) and extend to ±74 mm, leaving a 76.571 mm central gap with 4 mm radial clearance to the ring cone's 34.286 mm maximum radius; no collisions remain with outer bevel pinions, side gears or housing.
 - Differential kinematics (`Kinematic_Constraints`):
   - `DriveCarrierAngle = DriveInputAngle` (direct 1:1 demonstration ratio; gear tooth ratio not modeled);
   - `DriveLeftOutputAngle = DriveCarrierAngle + DriveDifferentialSplitAngle`;
@@ -95,8 +99,10 @@ The model is an expression-driven kinematic/geometry assembly. Gear teeth are re
 | `WheelAxleInboardOffset` | 10 mm |
 | `WheelAxleBossRadius` / `WheelAxleBossLength` | 28 / 40 mm |
 | `DriveCarrierRingOuterRadius` / `InnerRadius` / `Width` | 24 / 21.5 / 6 mm |
+| `DriveRingBevelPinionTopRadius` / `BottomRadius` / `Width` | 24 / 240/7 ≈ 34.286 / 8 mm (top Ø48 at x=−3, bottom Ø68.571 at x=−11) |
+| `DriveRingBevelPinionRadialClearance` | 4 mm (crosspin stub gap = 34.286 + 4 = 38.286 mm) |
 | `DriveCarrierArmRadius` | 4 mm |
-| `DriveInputPinionInnerY` / `Length` / `InnerRadius` / `OuterRadius` | 25 / 8 / 4 / 10 mm |
+| `DriveInputPinionInnerY` / `Length` / `InnerRadius` / `OuterRadius` | 25 / 8 / 34/9 ≈ 3.778 / 10 mm |
 | `DriveInputShaftLength` | 100 mm |
 
 Legacy steering parameter/constraint names remain in the document because internal object/expression names were inherited from the front-derived model; `SteeringAngle` and steering shaft/knuckle constraints are unused (`0 deg`) and steering geometry has been removed. User-facing labels distinguish the drive components.
@@ -110,15 +116,16 @@ Legacy steering parameter/constraint names remain in the document because intern
 ## Validation summary
 
 - `doc.recompute()` completes with no invalid/error objects.
-- Presets A–G: only the 8 expected internal/reference contacts remain (frame/bearing posts, frame/differential housing, housing/carrier, pivot shafts/lean-control hubs, rim/tire profile overlap); no new collisions involving wheels, axles, drive shafts, pulleys, belts, input gear, carrier, differential pinions or suspension arms.
+- Ring bevel pinion checks: `RingBevelPinion` + `RingBevelPinionBore` fuse into `Drive_Diff_CarrierBody` as one valid solid (body volume ≈12,314 mm³, bbox `x = −11..+4 mm`, radial `y/z ≈ ±34.286 mm`). Ring bore radius 21.5 mm equals `CarrierRingBore` radius (diameter 43 mm); cone outer diameters are 48 mm at the top/mounting face (`x = −3 mm`, equal to carrier ring outer diameter 48 mm) and 68.571 mm at the free bottom end (`x = −11 mm`). Ring maximum radius 34.286 mm clears the outer carrier crosspin stubs at `z = ±38.286 mm` by 4 mm and clears the outer bevel gears (`DiffGearInnerRadius = 39 mm`) by 4.714 mm.
+- Ring/input straight-line contact: the slanted cone surfaces touch along the generator segment from `(−10, 33, 0)` to `(−34/9 ≈ −3.778, 25, 0)` mm (differential-local; world `z = 225 mm`), length ≈10.135 mm; `Shape.common` solid volume is 0 and OCC minimum distance is ≈2×10⁻¹¹ mm (exact tangency within tolerance). The input pinion small-end radius is adjusted to `34/9 mm` (slope 7/9) to make this line exact and keep the top diameter at 48 mm; the outer radius 10 mm and `y = 25..33 mm` span are unchanged. The input pinion is lug-free and the timing lug is on the shaft (`Drive_Input_ShaftLug` at `y = 35..40 mm`); `Drive_Input_GearBody` remains one valid solid.
+- Presets A–G and drive-angle checks (`DriveInputAngle = 90°/180°/360°`; `DriveDifferentialSplitAngle = 0°/±20°/30°`): no invalid/error objects and no new volume-overlap contacts beyond the baseline structural contacts (frame/bearing posts, frame/differential housing, housing/carrier, pivot shafts/lean-control hubs). No collisions involving wheels, axles, drive shafts, pulleys, belts, outer crosspin, outer bevel gears, inner differential pinions/side gears or suspension arms.
 - Neutral geometry: wheel centres `(±560, 350, 225) mm`; drive pulley plane `x = ±490 mm`; belt envelope `x = ±486..±494 mm`; belt clear of tire by 6 mm; fixed axle clears wheel hub/pulley bores by 1 mm.
-- Drive rotation smoke test: `DriveInputAngle = 90°/180°/360°` with split `0°/±20°/30°` produced no invalid geometry and no additional drivetrain collisions.
-- Animation: `media/007-rear-suspension/rear-suspension-animation.mp4` (25.0 s, 20 fps, 1920×1440, 2×2 mosaic, H.264 CRF 16). Continuous `DriveInputAngle` = 4 revolutions over 25 s and sinusoidal `DriveDifferentialSplitAngle` ±10° demonstrate rotating wheels, belts/pulleys, drive shafts, carrier/pinions/side gears and input gear throughout suspension lean and wheel bump/droop phases.
-- Screenshots: `media/007-rear-suspension/neutral-overview.png`, `belt-drive-closeup.png`, `differential-internals.png`, `opposite-view.png`.
+- Screenshots: `media/007-rear-suspension/neutral-overview.png`, `belt-drive-closeup.png`, `differential-internals.png` (updated to show the ring bevel pinion, input pinion contact and shaft lug), `opposite-view.png`; `ring-bevel-pinion-detail.png` is a copy of the updated differential detail.
+- The existing `rear-suspension-animation.mp4` documents suspension/belt/drive kinematics; it was rendered before the ring-bevel-pinion follow-up and was not regenerated for this change.
 
 ## Known limitations
 
-- Bevel/spur gear teeth are not modeled; pinions and side gears are simplified cones/hubs, the carrier ring gear and input pinion are toothless/simplified, and tooth contact/backlash/final-drive ratio are not solved. `DriveCarrierAngle = DriveInputAngle` is a 1:1 visualization choice, not a gear ratio.
+- Gear teeth are intentionally not modeled: the ring bevel pinion is a hollow truncated cone per the current task specification; the input pinion and side gears are simplified cones/hubs, and tooth contact/backlash/final-drive ratio are not solved. Straight-line surface contact is achieved by matching cone slopes (ring 9/7, pinion 7/9) and adjusting the pinion small-end radius from 4 to 34/9 mm; the surfaces touch with zero solid overlap. The outer bevel cones have a reduced 6 mm radial face width for ring clearance. `DriveCarrierAngle = DriveInputAngle` is a 1:1 visualization choice, not a gear ratio.
 - Belt is a smooth closed loop without teeth, compliance, slip or tension dynamics; it follows suspension arm rotation kinematically and does not model belt deflection or pulley wrap changes.
 - No motor/gearbox housing, fasteners, bearings/seals, brake discs/calipers or manufacturing details are modeled.
 - Differential assembly tilt is fixed horizontal (`0°`); no steering mechanism exists in the rear module.
@@ -127,7 +134,7 @@ Legacy steering parameter/constraint names remain in the document because intern
 
 ## Related documentation
 
-- Task specification: `specs/tasks/007-rear_suspension_kinematic_refactoring.md`.
+- Task specification: `specs/tasks/007-rear_suspension_kinematic_refactoring.md`; follow-up ring bevel pinion spec: `specs/tasks/007-rear_suspension_kinematic_refactoring.01.md`.
 - Architecture: `specs/architecture/rear-suspension-kinematics.md`.
 - Report: `reports/engineering/REAR_SUSPENSION_ENGINEERING_REPORT.md`.
 - Media: `media/007-rear-suspension/` (2×2 mosaic animation and stills).
