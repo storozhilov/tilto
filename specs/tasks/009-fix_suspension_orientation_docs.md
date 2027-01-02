@@ -86,7 +86,7 @@ Documentation-only changes:
 
 ## 8. Expected deliverables
 
-- Edited documentation committed to the task branch (uncommitted for maintainer review, per instruction):
+- Edited documentation committed to the task branch:
   - `specs/architecture/front-suspension-kinematics.md`
   - `specs/architecture/rear-suspension-kinematics.md`
   - `src/suspension/front/README.md`
