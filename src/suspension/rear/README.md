@@ -17,7 +17,6 @@ The model is an expression-driven kinematic/geometry assembly. Gear teeth are in
 ## Files
 
 - `TILTO_Rear_Suspension.FCStd` — native editable FreeCAD document.
-- Previous rear architecture backup: `backups/TILTO_Rear_Suspension_BEFORE_TASK007.FCStd` (also retained in Git history).
 
 ## Coordinate orientation and main dimensions
 

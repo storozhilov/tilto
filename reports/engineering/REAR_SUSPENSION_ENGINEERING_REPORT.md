@@ -20,7 +20,6 @@ The model recomputes without errors, presets A–G show no drivetrain/suspension
 ### Model and orientation
 
 - Model file: `src/suspension/rear/TILTO_Rear_Suspension.FCStd`, derived from the front suspension model.
-- Backup CAD file: `backups/TILTO_Rear_Suspension_BEFORE_TASK007.FCStd` (outside `src/`).
 - Front-derived orientation and packaging: diagonal suspension arms, `PivotXOffset = 286.79 mm`, `SuspensionArmPivotSpacing = 573.58 mm`, fork/axle stations at `x = ±450 mm`, `TrackWidth = 1120 mm`, `WheelXOffset = 560 mm`, frame bearing posts at `±136.79 mm`, lean-control arm hubs/long shafts and upside-down shock absorbers.
 - `DifferentialAssemblyRotationAngle = 0°`; the differential housing/carrier/pinions are horizontal.
 
