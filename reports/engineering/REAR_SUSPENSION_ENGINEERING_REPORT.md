@@ -122,6 +122,7 @@ The refactored model recomputes without errors, presets A–G show no new drivet
   - rim/tire profile overlap (2).
   With the follow-up ring bevel pinion, the ring/input contact is zero-volume straight-line tangency and no additional volume-overlap body contacts are present.
 - Drive rotation smoke checks at `DriveInputAngle = 90°/180°/360°` and `DriveDifferentialSplitAngle = 0°/±20°/30°`: no invalid geometry, no additional drivetrain collisions, and wheel/pulley/belt envelope checks remain clear.
+- Drive-shaft/pulley rotation-direction fix: the placement axis expressions of `Left/Right_Drive_Shaft` (`Left/Right_Inner_Steering_Shaft`) used `+sin(angle/2)` while the wheel rims use `-sin(angle/2)`, making drive shafts and drive pulleys rotate backwards relative to the wheels; both drive-shaft axes were changed to `-sin(angle/2)`. At 90° input with zero split, both wheels and both drive shafts now map local `+Y` to the same global direction (`-Z`), and presets A–G/drive-angle collision checks still show no new contacts.
 - Belt body construction verified as a single valid solid per side (volume ≈ 21,156 mm³).
 
 ### Automation / animation
@@ -129,12 +130,13 @@ The refactored model recomputes without errors, presets A–G show no new drivet
 - `media/007-rear-suspension/rear-suspension-animation.mp4`: 25.0 s, 20 fps, 1920×1440 (2×2 mosaic of 960×720 tiles), H.264 CRF 16.
 - Four views:
   1. Overall current isometric view (differential housing hidden in animation for gear visibility).
-  2. Belt-drive/wheel/suspension close-up.
-  3. Isolated driven-differential internals: input gear/shaft, carrier ring/arms, bevel pinions, side gears and drive shafts.
+  2. Three-quarter front view (replaces the previous belt-drive/wheel close-up).
+  3. Driven diff + inverter + lean shafts: inner drive differential/ring bevel pinion/input gear/drive shafts plus semi-transparent outer rotation-inverter assembly (`Differential_Carrier`, `Diff_Pinion_Top/Bottom`, `Diff_SideGear_Left/Right`) and lean shafts (`Left/Right_Pivot_Shaft`).
   4. Opposite 3/4 overall view.
-- Continuous drive motion throughout: `DriveInputAngle = 4 × 360° × t / 25 s` and `DriveDifferentialSplitAngle = ±10° sin(2πt/5)`; suspension phases cover neutral, tilt left/right and left/right wheel bump/droop transitions.
+- Continuous drive motion throughout the full 25 s: `DriveInputAngle` advances at 8 revolutions/25 s and is applied wrapped into `[0°, 360°)` each frame because the FreeCAD `PropertyAngle` input clamps values above 360° (the previous animation stopped when it reached 360° at ~6.25 s). Since 360° equals 0°, the wrap introduces no visual orientation jump. `DriveDifferentialSplitAngle = ±10° sin(2πt/5)`; wheels, input shaft/lug, internal differential carrier/pinions, drive shafts and pulleys rotate throughout the entire animation. Suspension phases cover neutral, tilt left/right and left/right wheel bump/droop transitions.
+- View 3 camera was updated for the current hollow ring bevel pinion/input pinion contact; the outer rotation-inverter assembly and lean shafts are included semi-transparently (55% transparency) so the inner drive differential and orange drive shafts remain visible.
 - Phase captions and view labels are burned into the mosaic.
-- Stills: `neutral-overview.png`, `belt-drive-closeup.png`, updated `differential-internals.png` (with `ring-bevel-pinion-detail.png` copy), `opposite-view.png`. The animation predates the ring-bevel-pinion follow-up and was not rerendered for it.
+- Stills: `neutral-overview.png`, `three-quarter-front-view.png`, updated `differential-internals.png` (with `ring-bevel-pinion-detail.png` copy; now including semi-transparent outer rotation-inverter assembly and lean shafts), `opposite-view.png`. The animation was regenerated from the current model after the ring-bevel-pinion follow-up, continuous-motion fix, drive-shaft direction fix, view-3 content update, and view-2 three-quarter front view replacement.
 
 ## Results
 
@@ -142,12 +144,12 @@ The refactored model recomputes without errors, presets A–G show no new drivet
 - Rear drivetrain is functionally represented as motor input gear → full open bevel differential → coaxial drive shafts → drive pulleys/belts → driven wheel-hub pulleys → wheels.
 - Differential assembly is horizontal; meshing gear geometry is simplified but all required components exist and are expression-driven. The ring bevel pinion is a hollow truncated cone matching the carrier bore and touching the input pinion along an exact straight generator line; the input shaft lug is relocated off the pinion.
 - Presets and drive-angle smoke checks pass without new unintended interference; the ring/input contact is zero-volume straight-line tangency.
-- 2×2 multi-view animation and stills are saved under `media/007-rear-suspension/`; differential-internals still updated for the ring follow-up.
+- 2×2 multi-view animation and stills are saved under `media/007-rear-suspension/`; animation shows continuous rotation of wheels/drivetrain throughout 25 s, and differential-internals still updated for the ring follow-up.
 
 ## Known Limitations
 
 - Gear teeth are not modeled. Follow-up 007.01 intentionally represents the ring gear as a plain flipped hollow truncated cone (top Ø48 mm at carrier, free bottom Ø68.571 mm, hole Ø43 mm); the slanted surface touches the input pinion along an exact straight generator (zero solid overlap, OCC min distance ≈2×10⁻¹¹ mm), achieved by matching cone slopes and adjusting pinion small-end radius from 4 to 34/9 mm. This is geometric tangency, not a solved tooth mesh. Outer bevel cone width is reduced to 6 mm for ring clearance. Tooth contact/backlash/ratio are not solved; `DriveCarrierAngle = DriveInputAngle` is a 1:1 visualization choice.
-- The existing animation predates the ring-bevel-pinion/lug follow-up; updated stills show the new ring geometry, and the animation should be regenerated if a ring-visible motion record is required.
+- Animation uses a wrapped `DriveInputAngle` (0–360°) to work around FreeCAD `PropertyAngle` clamping; individual part rotations are visually continuous because 360° and 0° are equivalent, but the numeric property does not accumulate beyond one revolution.
 - Belt is a smooth loop without teeth, compliance, slip or tension calculation; it follows arm kinematics rigidly and does not model belt wrap/flutter.
 - Legacy internal FreeCAD Names and some parameter/constraint names retain front-derived `Steering_*` tokens because internal object names were inherited from the copied front model; user-facing labels and docs identify the drive components.
 - No motor housing, fasteners, bearings/seals, brake system, dynamic simulation, strength/fatigue calculation or physical test was performed.
